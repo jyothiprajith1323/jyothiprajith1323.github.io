@@ -1,0 +1,203 @@
+---
+import Base from '../layouts/Base.astro';
+import Monogram from '../components/Monogram.astro';
+import Out from '../components/Out.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { award, education, experience, links } from '../data/site';
+const github = links[0]!.href;
+---
+
+<Base>
+  <section class="wrap hero grid">
+    <div class="intro">
+      <p class="meta marker">India / Systems software / CSE ’29</p>
+      <h1>
+        Jyothi
+        <br />
+        Prajith.
+      </h1>
+      <p class="statement">Building software beneath the abstractions.</p>
+      <p class="lede">
+        Computer Science undergraduate focused on systems software, Rust, C, Linux, operating-system
+        fundamentals and developer tooling.
+      </p>
+      <p class="actions">
+        <a class="button primary" href="/projects/">
+          Explore my work
+        </a>
+        <a class="button" href="/resume/">
+          View resume
+        </a>
+        <Out href={github}>GitHub</Out>
+      </p>
+    </div>
+    <div class="art" aria-hidden="true">
+      <Monogram size={400} field />
+      <svg class="trace" viewBox="0 0 320 64">
+        <path d="M0 8H92L120 36H212L232 16H320M0 56H60L80 36H120M212 36L240 60H320"></path>
+        <circle cx="120" cy="36" r="4"></circle>
+        <circle cx="212" cy="36" r="4"></circle>
+        <circle class="on" cx="320" cy="16" r="5"></circle>
+      </svg>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="now">
+    <div class="wrap">
+      <h2 id="now" class="sr">
+        At a glance
+      </h2>
+      <div class="grid widgets">
+        <div class="panel span-8">
+          <h3 class="meta marker">Current focus</h3>
+          <p class="big">Rust, Linux internals, systems programming and developer tools.</p>
+        </div>
+        <div class="panel span-4 inverse">
+          <h3 class="meta">Education</h3>
+          <p class="numeral dot">2029</p>
+          <p>B.Tech CSE. Expected graduation August 2029.</p>
+        </div>
+        <div class="panel span-4">
+          <h3 class="meta">Current experience</h3>
+          <p class="big">{experience.company}</p>
+          <p>Engineering and infrastructure collaboration.</p>
+          <a class="link" href="/experience/">
+            Experience details
+          </a>
+        </div>
+        <div class="panel span-4">
+          <h3 class="meta">Open-source work</h3>
+          <p>TermExplorer, Terminus-OS and Rustbound.</p>
+          <a class="link" href="/projects/">
+            All projects
+          </a>
+        </div>
+        <div class="panel span-4">
+          <h3 class="meta">Location</h3>
+          <p>{education.place}.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="work">
+    <div class="wrap">
+      <p class="meta">01 / Work</p>
+      <h2 id="work">Selected projects</h2>
+      <ProjectList />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="exp">
+    <div class="wrap grid">
+      <div class="span-4">
+        <p class="meta">02 / Experience</p>
+        <h2 id="exp">In a team</h2>
+      </div>
+      <div class="span-8">
+        <p class="meta">{experience.dates}</p>
+        <h3>
+          {experience.role}, {experience.company}
+        </h3>
+        <p>{experience.summary}</p>
+        <a class="link" href="/experience/">
+          Read more about this role
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rec">
+    <div class="wrap grid">
+      <div class="span-4">
+        <p class="meta">03 / Recognition</p>
+        <h2 id="rec">Award</h2>
+      </div>
+      <div class="span-8">
+        <h3>{award.title}</h3>
+        <p>{award.detail}</p>
+        <a class="link" href="/about/">
+          Certifications and skills
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: var(--s7);
+    align-items: center;
+    row-gap: var(--s6);
+  }
+  h1 {
+    font-size: clamp(3rem, 1rem + 10vw, 7.5rem);
+    line-height: 0.95;
+    margin-block: var(--s4) var(--s5);
+  }
+  .statement {
+    font-size: clamp(1.375rem, 1rem + 1.6vw, 2.125rem);
+    line-height: 1.2;
+    max-width: 22ch;
+  }
+  .lede {
+    color: var(--text-2);
+    max-width: 52ch;
+    margin-bottom: var(--s5);
+  }
+  .actions {
+    column-gap: var(--s4);
+  }
+  .art {
+    display: grid;
+    gap: var(--s4);
+    padding: var(--s5);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    animation: enter 350ms ease-out;
+  }
+  .art :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  .trace {
+    fill: var(--bg);
+    stroke: var(--text);
+    stroke-width: 1.5;
+  }
+  .trace path {
+    fill: none;
+  }
+  .trace .on {
+    fill: var(--accent);
+    stroke: none;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+    }
+  }
+  .widgets h3 {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+  .big {
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    line-height: 1.3;
+  }
+  .numeral {
+    font-size: 4rem;
+    line-height: 1;
+    margin-bottom: var(--s2);
+  }
+  @media (min-width: 1000px) {
+    .intro {
+      grid-column: span 7;
+    }
+    .art {
+      grid-column: 9 / -1;
+    }
+  }
+</style>

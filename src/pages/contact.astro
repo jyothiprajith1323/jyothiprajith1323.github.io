@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Out from '../components/Out.astro';
+import { links } from '../data/site';
+---
+
+<Base
+  title="Contact"
+  description="Contact Jyothi Prajith through LinkedIn or GitHub, or find research identity on ORCID."
+>
+  <div class="wrap page-head">
+    <p class="meta marker">Contact</p>
+    <h1>Let’s build something meaningful.</h1>
+    <p>For roles and collaboration, LinkedIn is the best place to reach me.</p>
+    <ul class="rows">
+      {links.map((l) => (
+        <li>
+          <h2>{l.label}</h2>
+          <span>
+            <Out href={l.href}>{l.href.replace('https://', '').replace(/\/$/, '')}</Out>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  h2 {
+    font: 600 1.25rem/44px var(--sans);
+    margin: 0;
+  }
+  span {
+    overflow-wrap: anywhere;
+  }
+</style>

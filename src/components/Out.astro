@@ -1,0 +1,13 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+interface Props {
+  href: string;
+  class?: string;
+}
+const { href, class: cls = 'link' } = Astro.props;
+---
+
+<a href={href} class={cls} rel="noopener">
+  <slot />
+  <ArrowUpRight size={16} aria-hidden="true" />
+</a>

@@ -1,0 +1,134 @@
+---
+import { getCollection } from 'astro:content';
+import { Printer } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import { award, certificates, education, experience as x, links, site, skills } from '../data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Resume"
+  description="Resume of Jyothi Prajith: summary, technical skills, experience, projects, education and recognition. Printable to PDF."
+>
+  <div class="wrap page-head resume">
+    <p class="no-print">
+      <button class="button" type="button" id="print" hidden>
+        <Printer size={18} aria-hidden="true" />
+        Print or save as PDF
+      </button>
+    </p>
+    <h1>{site.name}</h1>
+    <p class="meta">{site.specialization}</p>
+    <p>
+      {links.map((l) => (
+        <>
+          <a class="link" href={l.href}>
+            {l.href.replace('https://', '').replace(/\/$/, '')}
+          </a>{' '}
+        </>
+      ))}
+    </p>
+
+    <h2>Summary</h2>
+    <p>
+      Computer Science undergraduate focused on systems software, Rust, C, Linux and developer
+      tooling, with team experience across backend, AWS, Android and deployment work.
+    </p>
+
+    <h2>Technical skills</h2>
+    <ul>
+      {skills.map((s) => (
+        <li>
+          <strong>{s.group}:</strong> {s.items.join(', ')}
+        </li>
+      ))}
+    </ul>
+
+    <h2>Experience</h2>
+    <h3>
+      {x.role}, {x.company}
+    </h3>
+    <p class="meta">{x.dates}</p>
+    <ul>
+      {x.contributions.map((c) => (
+        <li>{c}</li>
+      ))}
+    </ul>
+
+    <h2>Selected projects</h2>
+    <ul>
+      {projects.map(({ id, data }) => (
+        <li>
+          <a href={`/projects/${id}/`}>
+            <strong>{data.title}</strong>
+          </a>{' '}
+          ({data.language}; {data.status}). {data.summary}
+        </li>
+      ))}
+    </ul>
+
+    <h2>Education</h2>
+    <p>
+      {education.school}
+      <br />
+      {education.degree}, {education.dates}
+      <br />
+      {education.place}
+    </p>
+
+    <h2>Recognition and certifications</h2>
+    <ul>
+      <li>
+        {award.title}. {award.detail}
+      </li>
+      <li>
+        {certificates
+          .filter((c) => c.issuer === 'HackerRank')
+          .map((c) => c.name)
+          .join(', ')}{' '}
+        (HackerRank)
+      </li>
+    </ul>
+  </div>
+</Base>
+
+<script>
+  const button = document.getElementById('print')!;
+  button.hidden = false;
+  button.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  h2 {
+    font: 600 1.25rem/1.3 var(--sans);
+    border-top: 1px solid var(--border);
+    padding-top: var(--s4);
+    margin-top: var(--s6);
+  }
+  h3 {
+    font-size: 1.125rem;
+    margin-bottom: var(--s1);
+  }
+  .resume :global(p),
+  .resume :global(ul) {
+    max-width: 80ch;
+  }
+  .link {
+    margin-right: var(--s4);
+  }
+  @media print {
+    h2 {
+      margin-top: 10pt;
+      padding-top: 6pt;
+      margin-bottom: 4pt;
+    }
+    h1 {
+      font-size: 24pt;
+      margin: 0;
+    }
+    .link {
+      min-height: 0;
+    }
+  }
+</style>

@@ -1,0 +1,292 @@
+---
+import '../styles/global.css';
+import { Menu, Moon, Sun, X } from '@lucide/astro';
+import Monogram from '../components/Monogram.astro';
+import Out from '../components/Out.astro';
+import { links, nav, site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+const { title, description = site.description, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : site.title;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL('/images/social-preview.png', Astro.site).href;
+const home = new URL('/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${home}#person`,
+      name: site.name,
+      url: home,
+      description: site.description,
+      sameAs: links.map((l) => l.href),
+    },
+    { '@type': 'WebSite', name: site.name, url: home, about: { '@id': `${home}#person` } },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}: ${site.specialization}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      // Runs before first paint so a saved theme never flashes.
+      document.documentElement.classList.add('js');
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {
+        /* storage blocked: follow the system theme */
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label={`${site.name}, home`}>
+          <Monogram size={40} />
+        </a>
+        <button id="menu" type="button" aria-expanded="false" aria-controls="nav">
+          <Menu class="open-icon" size={20} aria-hidden="true" />
+          <X class="close-icon" size={20} aria-hidden="true" />
+          Menu
+        </button>
+        <nav id="nav" aria-label="Primary">
+          <ul>
+            {nav.map((n) => (
+              <li>
+                <a
+                  href={n.href}
+                  aria-current={
+                    Astro.url.pathname === n.href
+                      ? 'page'
+                      : Astro.url.pathname.startsWith(n.href)
+                        ? 'true'
+                        : undefined
+                  }
+                >
+                  {n.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <button id="theme" type="button" aria-label="Switch color theme">
+          <Moon class="moon" size={20} aria-hidden="true" />
+          <Sun class="sun" size={20} aria-hidden="true" />
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <p class="meta">
+          {site.name} · {site.specialization}
+        </p>
+        <ul>
+          {links.map((l) => (
+            <li>
+              <Out href={l.href}>{l.label}</Out>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const theme = document.getElementById('theme')!;
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const isDark = () =>
+        (root.dataset['theme'] ?? (system.matches ? 'dark' : 'light')) === 'dark';
+      const label = () =>
+        theme.setAttribute('aria-label', `Switch to ${isDark() ? 'light' : 'dark'} theme`);
+      theme.addEventListener('click', () => {
+        const next = isDark() ? 'light' : 'dark';
+        root.dataset['theme'] = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {
+          /* preference lasts for this page only */
+        }
+        label();
+      });
+      system.addEventListener('change', label);
+      label();
+
+      const menu = document.getElementById('menu')!;
+      const setMenu = (open: boolean) => menu.setAttribute('aria-expanded', String(open));
+      const isOpen = () => menu.getAttribute('aria-expanded') === 'true';
+      menu.addEventListener('click', () => setMenu(!isOpen()));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen()) {
+          setMenu(false);
+          menu.focus();
+        }
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .skip {
+    position: absolute;
+    left: var(--s4);
+    top: -10rem;
+    z-index: 2;
+    background: var(--text);
+    color: var(--bg);
+    padding: var(--s3) var(--s4);
+    border-radius: 8px;
+  }
+  .skip:focus {
+    top: var(--s3);
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s3);
+    padding-block: var(--s3);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-right: auto;
+  }
+  #nav ul,
+  .foot ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  #nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+    font-size: 0.9375rem;
+    border-bottom: 2px solid transparent;
+  }
+  #nav a[aria-current] {
+    border-bottom-color: var(--accent);
+  }
+  #menu,
+  #theme {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--s3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font: 400 0.875rem var(--sans);
+    cursor: pointer;
+  }
+  .js #theme {
+    display: inline-flex;
+  }
+  .sun,
+  .close-icon,
+  #menu[aria-expanded='true'] .open-icon {
+    display: none;
+  }
+  #menu[aria-expanded='true'] .close-icon {
+    display: block;
+  }
+  :root[data-theme='dark'] .moon {
+    display: none;
+  }
+  :root[data-theme='dark'] .sun {
+    display: block;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .moon {
+      display: none;
+    }
+    :root:not([data-theme]) .sun {
+      display: block;
+    }
+  }
+  @media (max-width: 719px) {
+    #nav {
+      order: 3;
+      width: 100%;
+    }
+    .js #menu {
+      display: inline-flex;
+    }
+    .js #menu[aria-expanded='false'] ~ #nav {
+      display: none;
+    }
+    #nav ul {
+      flex-direction: column;
+      gap: 0;
+    }
+    #nav li {
+      border-top: 1px solid var(--border);
+    }
+    #nav a {
+      width: fit-content;
+      min-height: 48px;
+    }
+  }
+  footer {
+    border-top: 1px solid var(--border);
+    padding-block: var(--s6);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s4);
+  }
+  .foot p {
+    margin: 0;
+  }
+</style>
