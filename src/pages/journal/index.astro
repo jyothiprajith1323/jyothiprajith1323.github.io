@@ -1,0 +1,63 @@
+---
+import ArticleList from '../../components/journal/ArticleList.astro';
+import Base from '../../layouts/Base.astro';
+import { getArticles, slugify } from '../../lib/journal';
+
+const articles = await getArticles();
+const featured = articles.find((a) => a.data.featured) ?? articles[0];
+const rest = articles.filter((a) => a !== featured);
+const categories = [...new Set(articles.map((a) => a.data.category))];
+---
+
+<Base
+  title="Journal"
+  description="Engineering notes by Jyothi Prajith on systems programming, developer tools and the design of real projects."
+  noindex={articles.length === 0}
+>
+  <div class="wrap page-head">
+    <p class="meta marker">Journal</p>
+    <h1 class="dot">Journal</h1>
+    <p>
+      Notes on how the software in these projects works, with claims traced to source code. No view
+      counts, no tracking.
+    </p>
+
+    {!featured ? (
+      <p>
+        No articles are published yet. The <a href="/projects/">project case studies</a> cover the
+        current work.
+      </p>
+    ) : (
+      <>
+        <ul class="tags" aria-label="Categories">
+          {categories.map((c) => (
+            <li>
+              <a href={`/journal/category/${slugify(c)}/`}>{c}</a>
+            </li>
+          ))}
+        </ul>
+        <h2>Featured</h2>
+        <ArticleList articles={[featured]} />
+        {rest.length > 0 && (
+          <>
+            <h2>Latest</h2>
+            <ArticleList articles={rest} />
+          </>
+        )}
+        <p>
+          <a class="link" href="/rss.xml">
+            RSS feed
+          </a>
+        </p>
+      </>
+    )}
+  </div>
+</Base>
+
+<style>
+  .tags a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+</style>

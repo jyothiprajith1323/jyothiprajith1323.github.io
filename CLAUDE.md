@@ -15,7 +15,7 @@ Audience: recruiters and engineering teams. Production: https://jyothiprajith132
 - Static output only. No backend, no React, no tracking, no external requests at runtime.
 - Project entries: `src/content/projects/*.md`, schema in `src/content.config.ts`.
 - Profile facts: `src/data/site.ts`. Do not repeat facts inside components.
-- The only client JavaScript: theme toggle, mobile menu, print button.
+- The only client JavaScript: theme toggle, mobile menu, print button, article copy buttons.
 
 ## Design and code rules
 
@@ -32,6 +32,13 @@ axe must report zero violations in both themes.
 
 Publish nothing that a source does not support. Record sources in `docs/CONTENT_VERIFICATION.md`.
 If the source code and a README disagree, the source wins.
+
+## Journal: editorial integrity
+
+- Articles are drafts unless the owner approves publication. Never set `draft: false` yourself.
+- No first-person experience, bug story, benchmark or discovery the owner has not confirmed.
+- Project claims cite a file and commit. Run examples before quoting output; label pseudocode.
+- Unconfirmed statements go in `toConfirm`. See `docs/JOURNAL_GUIDE.md`.
 
 ## Security boundaries
 

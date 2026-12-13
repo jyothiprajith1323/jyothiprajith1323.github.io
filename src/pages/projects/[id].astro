@@ -1,5 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ArticleList from '../../components/journal/ArticleList.astro';
+import { getArticles } from '../../lib/journal';
 import Base from '../../layouts/Base.astro';
 import Diagram from '../../components/Diagram.astro';
 import Out from '../../components/Out.astro';
@@ -15,6 +17,9 @@ interface Props {
 const { data } = Astro.props.project;
 const { Content } = await render(Astro.props.project);
 const [leadShot, ...moreShots] = data.shots;
+const articles = (await getArticles()).filter((a) =>
+  a.data.relatedProjects.some((p) => p.id === Astro.params.id),
+);
 ---
 
 <Base title={`${data.title} case study`} description={data.summary}>
@@ -81,6 +86,12 @@ const [leadShot, ...moreShots] = data.shots;
         )}
       </ul>
     </div>
+    {articles.length > 0 && (
+      <>
+        <h2>Related articles</h2>
+        <ArticleList articles={articles} />
+      </>
+    )}
     <a class="link" href="/projects/">
       Back to all projects
     </a>

@@ -5,13 +5,18 @@ import { Menu, Moon, Sun, X } from '@lucide/astro';
 import Monogram from '../components/Monogram.astro';
 import Out from '../components/Out.astro';
 import { links, nav, site } from '../data/site';
+import { getArticles } from '../lib/journal';
 
 interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  article?: boolean;
 }
-const { title, description = site.description, noindex = false } = Astro.props;
+const { title, description = site.description, noindex = false, article = false } = Astro.props;
+// The journal appears in navigation only once something is published.
+const hasJournal = (await getArticles()).length > 0;
+const menuItems = hasJournal ? nav.toSpliced(1, 0, { label: 'Journal', href: '/journal/' }) : nav;
 const fullTitle = title ? `${title} — ${site.name}` : site.title;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/images/social-preview.png', Astro.site).href;
@@ -43,7 +48,15 @@ const jsonLd = {
     <!-- Preloaded so body text does not reflow when it arrives. Doto is already inlined. -->
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {hasJournal && (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={`${site.name}: Journal`}
+        href="/rss.xml"
+      />
+    )}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
@@ -80,7 +93,7 @@ const jsonLd = {
         </button>
         <nav id="nav" aria-label="Primary">
           <ul>
-            {nav.map((n) => (
+            {menuItems.map((n) => (
               <li>
                 <a
                   href={n.href}

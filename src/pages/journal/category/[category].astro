@@ -1,0 +1,30 @@
+---
+import ArticleList from '../../../components/journal/ArticleList.astro';
+import Base from '../../../layouts/Base.astro';
+import { getArticles, slugify, type Article } from '../../../lib/journal';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return [...new Set(articles.map((a) => a.data.category))].map((name) => ({
+    params: { category: slugify(name) },
+    props: { name, list: articles.filter((a) => a.data.category === name) },
+  }));
+}
+interface Props {
+  name: string;
+  list: Article[];
+}
+const { name, list } = Astro.props;
+---
+
+<Base title={name} description={`Journal articles in ${name}.`}>
+  <div class="wrap page-head">
+    <p class="meta marker">
+      <a class="link" href="/journal/">
+        Journal
+      </a>
+    </p>
+    <h1>{name}</h1>
+    <ArticleList articles={list} level="h2" />
+  </div>
+</Base>

@@ -13,6 +13,7 @@ const routes = [
   '/experience/',
   '/resume/',
   '/contact/',
+  '/journal/',
   '/404.html',
 ];
 const widths = [320, 360, 375, 390, 414, 480, 640, 720, 768, 820, 1024, 1280, 1440, 1920, 2560];
@@ -31,7 +32,8 @@ for (const route of routes) {
     for (const sel of ['meta[name=description]', 'meta[property="og:image"]']) {
       await expect(page.locator(sel)).toHaveCount(1);
     }
-    if (route !== '/404.html') {
+    // The 404 page and an empty journal are noindex.
+    if (route !== '/404.html' && route !== '/journal/') {
       await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
         'href',
         `https://jyothiprajith1323.github.io${route}`,
