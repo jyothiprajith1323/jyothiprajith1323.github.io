@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import Out from './Out.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<ol class="grid projects">
+  {projects.map(({ id, data }, i) => (
+    <li class={`panel ${i === 0 ? 'inverse lead' : 'span-4'}`}>
+      <p class="meta">
+        {String(i + 1).padStart(2, '0')} / {data.category}
+      </p>
+      <h3>
+        <a href={`/projects/${id}/`}>{data.title}</a>
+      </h3>
+      <p>{data.summary}</p>
+      <p class="meta">
+        {data.language} · {data.status}
+      </p>
+      <p class="actions links">
+        <a class="link" href={`/projects/${id}/`} aria-label={`${data.title} case study`}>
+          Case study
+        </a>
+        <Out href={data.repo}>
+          Source<span class="sr"> for {data.title}</span>
+        </Out>
+        {data.docs && (
+          <Out href={data.docs}>
+            Docs<span class="sr"> for {data.title}</span>
+          </Out>
+        )}
+      </p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .projects {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  .links {
+    margin-top: auto;
+    column-gap: var(--s5);
+  }
+  .lead h3 {
+    font: 800 clamp(2rem, 1rem + 5vw, 4rem) / 1 var(--display);
+  }
+  .lead a:hover {
+    color: inherit;
+  }
+</style>

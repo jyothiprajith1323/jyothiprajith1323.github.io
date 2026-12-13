@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import { experience as x } from '../data/site';
+---
+
+<Base
+  title="Experience"
+  description="Jyothi Prajith's engineering experience at CraftLanee: architecture, backend, databases, AWS, Android and deployment work as part of a team."
+>
+  <div class="wrap page-head">
+    <p class="meta marker">Experience</p>
+    <h1>Experience</h1>
+    <ol class="rows">
+      <li>
+        <div>
+          <p class="meta">
+            <time datetime={x.start}>{x.dates}</time>
+          </p>
+          <h2>{x.company}</h2>
+          <p>{x.role}</p>
+        </div>
+        <div>
+          <p>{x.summary}</p>
+          <h3>Contributions, as part of the team</h3>
+          <ul>
+            {x.contributions.map((c) => (
+              <li>{c}</li>
+            ))}
+          </ul>
+          <h3>Technical domains</h3>
+          <ul class="tags">
+            {x.domains.map((d) => (
+              <li>{d}</li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    </ol>
+    <p class="meta">
+      Product code and architecture are private, so they are not described here in detail.
+    </p>
+  </div>
+</Base>

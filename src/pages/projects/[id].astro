@@ -1,0 +1,119 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Out from '../../components/Out.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { data } = Astro.props.project;
+const { Content } = await render(Astro.props.project);
+---
+
+<Base title={`${data.title} case study`} description={data.summary}>
+  <article class="wrap page-head">
+    <p class="meta marker">{data.category}</p>
+    <h1>{data.title}</h1>
+    <p class="summary">{data.summary}</p>
+    <dl class="facts">
+      <div>
+        <dt class="meta">Language</dt>
+        <dd>{data.language}</dd>
+      </div>
+      <div>
+        <dt class="meta">Status</dt>
+        <dd>{data.status}</dd>
+      </div>
+    </dl>
+    <p class="actions">
+      <Out class="button primary" href={data.repo}>
+        Repository
+      </Out>
+      {data.docs && (
+        <Out class="button" href={data.docs}>
+          Documentation
+        </Out>
+      )}
+    </p>
+
+    <figure class="panel">
+      <ol>
+        {data.flow.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
+      <figcaption class="meta">Illustration. {data.flowCaption}</figcaption>
+    </figure>
+
+    <div class="body">
+      <Content />
+    </div>
+    <a class="link" href="/projects/">
+      Back to all projects
+    </a>
+  </article>
+</Base>
+
+<style>
+  .summary {
+    font-size: 1.25rem;
+    color: var(--text-2);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s6);
+    margin-bottom: var(--s5);
+  }
+  dd {
+    margin: 0;
+  }
+  figure {
+    margin: var(--s6) 0;
+  }
+  ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s5);
+    padding: 0;
+    max-width: none;
+  }
+  li {
+    position: relative;
+    border: 1px solid var(--text);
+    border-radius: 8px;
+    padding: var(--s2) var(--s3);
+    font: 400 0.875rem var(--mono);
+  }
+  li + li::before {
+    content: '→';
+    position: absolute;
+    right: 100%;
+    margin-right: 5px;
+    color: var(--accent);
+  }
+  @media (max-width: 639px) {
+    ol {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    li + li::before {
+      content: '↓';
+      right: auto;
+      left: var(--s3);
+      bottom: 100%;
+      margin: 0;
+    }
+  }
+  .body :global(h2) {
+    font: 600 1.25rem/1.3 var(--sans);
+    margin-top: var(--s6);
+    padding-top: var(--s4);
+    border-top: 1px solid var(--border);
+  }
+</style>

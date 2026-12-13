@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Out from '../components/Out.astro';
+import { award, certificates, education, skills } from '../data/site';
+---
+
+<Base
+  title="About"
+  description="About Jyothi Prajith: a Computer Science undergraduate focused on systems software, with skills, education and certifications."
+>
+  <div class="wrap page-head">
+    <p class="meta marker">About</p>
+    <h1>How things work underneath</h1>
+    <p>
+      I am a Computer Science undergraduate who likes to know what a program is actually doing once
+      the abstraction is peeled back. My focus is systems software: Rust, C, Linux, operating
+      systems and developer tooling.
+    </p>
+    <p>
+      I enjoy work that forces careful decisions about performance, memory, architecture and
+      reliability. At CraftLanee I have also had practical exposure to backend systems, AWS
+      infrastructure, Android development and deployment workflows.
+    </p>
+    <p>
+      My goal is to become a strong systems engineer who can contribute to demanding software and
+      open-source infrastructure.
+    </p>
+  </div>
+
+  <section class="section" aria-labelledby="skills">
+    <div class="wrap">
+      <h2 id="skills">Skills</h2>
+      <ul class="rows">
+        {skills.map((s) => (
+          <li>
+            <h3>{s.group}</h3>
+            <ul class="tags">
+              {s.items.map((i) => (
+                <li>{i}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="edu">
+    <div class="wrap grid">
+      <div class="span-6">
+        <h2 id="edu">Education</h2>
+        <h3>{education.school}</h3>
+        <p>
+          {education.degree}
+          <br />
+          {education.dates}
+          <br />
+          {education.place}
+        </p>
+      </div>
+      <div class="span-6">
+        <h2>Recognition</h2>
+        <h3>{award.title}</h3>
+        <p>{award.detail}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="certs">
+    <div class="wrap">
+      <h2 id="certs">Certifications</h2>
+      <ul class="rows">
+        {certificates.map((c) => (
+          <li>
+            <span class="meta">
+              {c.issuer} · {c.date}
+            </span>
+            <span>{'url' in c ? <Out href={c.url}>{c.name}</Out> : c.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
