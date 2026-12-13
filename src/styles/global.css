@@ -241,9 +241,8 @@ a:focus-visible > svg {
   }
 }
 /* Theme switch: one snapshot of the whole page, revealed from the button. */
-.theme-reveal header,
-.theme-reveal header *,
-.theme-reveal #nav a::after {
+.theme-reveal *,
+.theme-reveal *::after {
   view-transition-name: none !important;
 }
 .theme-reveal::view-transition-old(root) {

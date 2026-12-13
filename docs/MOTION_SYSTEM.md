@@ -50,7 +50,7 @@ animation and transition, and every script that animates checks the same query.
 
 Every navigation is a full document load, so listeners and observers end with the page. There is no
 animation frame loop and no timer that repeats. Nothing ambient runs for more than five seconds, so
-no pause control is needed. The startup line repeats only while the 800 ms overlay is visible.
+no pause control is needed. The startup line sweeps once, inside the 650 ms hold.
 
 ## Startup
 

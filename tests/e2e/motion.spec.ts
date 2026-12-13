@@ -11,6 +11,7 @@ const watchTransition = (page: Page) =>
 
 test('navigation uses a view transition with unique names, and history still works', async ({
   page,
+  browserName,
 }) => {
   await watchTransition(page);
   await page.goto('/projects/');
@@ -23,6 +24,9 @@ test('navigation uses a view transition with unique names, and history still wor
   await page.getByRole('link', { name: 'Codex Advisor', exact: true }).click();
   await expect(page).toHaveURL(/codex-advisor/);
   await expect(page.locator('h1')).toContainText('Codex Advisor');
+  // Only Chromium is asserted: whether the others animate has not been verified.
+  if (browserName === 'chromium')
+    await expect(page.locator('html')).toHaveAttribute('data-vt', 'true');
   await page.goBack();
   await expect(page).toHaveURL(/projects\/$/);
 });
@@ -57,6 +61,11 @@ test('command menu opens by keyboard, filters, navigates and restores focus', as
   await open.click();
   await page.keyboard.type('codex');
   await expect(page.getByRole('status').filter({ hasText: '1 result' })).toBeVisible();
+  // Escape closes even when the filter has text.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await open.click();
+  await page.keyboard.type('codex');
   await page.keyboard.press('ArrowDown');
   await expect(dialog.getByRole('link', { name: /Codex Advisor/ })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -145,4 +154,13 @@ test('diagram can be stepped through and reset', async ({ page }) => {
   await expect(figure.locator('li.on')).toHaveCount(1);
   await figure.getByRole('button', { name: 'Reset' }).click();
   await expect(figure.locator('li.on')).toHaveCount(0);
+});
+
+test('no animation keeps running once the page has settled', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForTimeout(3000);
+  const running = await page.evaluate(
+    () => document.getAnimations().filter((a) => a.playState === 'running').length,
+  );
+  expect(running).toBe(0);
 });

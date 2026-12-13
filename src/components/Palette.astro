@@ -103,6 +103,11 @@ const items = [
     }
   });
   dialog.addEventListener('keydown', (e) => {
+    // A search field swallows the first Escape to clear itself.
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dialog.close();
+    }
     if (e.key === 'Enter' && e.target === input) {
       e.preventDefault();
       visible()[0]?.click();
