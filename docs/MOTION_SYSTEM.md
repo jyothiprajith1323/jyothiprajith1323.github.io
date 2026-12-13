@@ -30,3 +30,40 @@ the navigation progress feedback; a script-driven bar would not reflect real pro
 
 Transitions are only enabled under `prefers-reduced-motion: no-preference`, a global rule removes CSS
 animation and transition, and every script that animates checks the same query.
+
+## What moves
+
+| Effect                                                                    | Where                                             | Script                           |
+| ------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------- |
+| Page transition, shared title and screenshot, travelling nav marker       | `global.css`, `Base`, `ProjectList`, project page | none                             |
+| Theme circle reveal                                                       | `Base.astro`                                      | View Transition API              |
+| Startup sequence, 800 ms                                                  | `Boot.astro`                                      | one class set before first paint |
+| Hero mark: pointer swell, red grid dot, click ripple, trace draw          | `index.astro`                                     | pointer events                   |
+| Scroll reveal, once, at most four steps of stagger                        | `Base.astro`                                      | `IntersectionObserver`           |
+| Reading progress                                                          | `Article.astro`                                   | none (`animation-timeline`)      |
+| Current section in contents                                               | `Article.astro`                                   | scroll listener                  |
+| Diagram step-through                                                      | `Diagram.astro`                                   | click                            |
+| Command menu entry                                                        | `Palette.astro`                                   | none for motion                  |
+| Link underline and arrow, button press, card rule, copy mark, mobile menu | component styles                                  | none                             |
+
+## Lifecycle
+
+Every navigation is a full document load, so listeners and observers end with the page. There is no
+animation frame loop and no timer that repeats. Nothing ambient runs for more than five seconds, so
+no pause control is needed. The startup line repeats only while the 800 ms overlay is visible.
+
+## Startup
+
+Homepage only, once per session (`sessionStorage`), never under reduced motion, never without
+JavaScript. It does not wait for any resource and is removed by CSS. It takes no pointer events.
+
+## Performance budget
+
+Lighthouse performance 95 or higher, LCP 2.5 s, CLS 0.1, no new runtime dependency, no frame loop.
+Measurements are in `docs/audits/MOTION_FINAL_REPORT.md`.
+
+## Known limitations
+
+- The hero is SVG and CSS, not canvas, so it has no ambient motion.
+- Reading progress is absent where `animation-timeline` is unsupported.
+- Browsers without cross-document view transitions navigate normally.

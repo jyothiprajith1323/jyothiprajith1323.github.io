@@ -197,6 +197,32 @@ const jsonLd = {
         }
       });
     </script>
+    <script>
+      // Reveal once. Only what starts below the screen is ever hidden, so nothing flashes and
+      // the page is complete without scripts.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // The top margin counts everything already passed as visible, so an anchor jump
+        // cannot leave hidden content above the screen.
+        const watch = new IntersectionObserver(
+          (entries) => {
+            let n = 0;
+            for (const { target, isIntersecting } of entries) {
+              if (!isIntersecting) continue;
+              (target as HTMLElement).style.setProperty('--n', String(n++ % 4));
+              target.classList.replace('pre-reveal', 'revealed');
+              watch.unobserve(target);
+            }
+          },
+          { rootMargin: '100000px 0px 0px 0px' },
+        );
+        const groups = 'main :is(.section h2, .others > li, figure, .rows > li)';
+        for (const el of document.querySelectorAll(groups)) {
+          if (el.closest('.prose') || el.getBoundingClientRect().top < innerHeight) continue;
+          el.classList.add('pre-reveal');
+          watch.observe(el);
+        }
+      }
+    </script>
   </body>
 </html>
 

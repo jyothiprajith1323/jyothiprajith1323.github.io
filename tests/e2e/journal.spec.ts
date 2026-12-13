@@ -112,5 +112,16 @@ test('code blocks have a language label and a working copy button', async ({ pag
   await expect(block.locator('.code-bar span')).toHaveText('c');
   await block.getByRole('button', { name: 'Copy' }).click();
   await expect(page.locator('body')).toHaveAttribute('data-copied', /posix_openpt/);
-  await expect(page.getByRole('status')).toHaveText('Code copied');
+  await expect(page.locator('#copy-status')).toHaveText('Code copied');
+});
+
+test('the contents mark the section being read', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${preview}/journal/pseudo-terminals-on-linux/`);
+  const current = page.locator('.toc-wide a[aria-current]');
+  await expect(current).toHaveCount(1);
+  const last = page.locator('.toc-wide a').last();
+  await last.click();
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(last).toHaveAttribute('aria-current', 'location');
 });

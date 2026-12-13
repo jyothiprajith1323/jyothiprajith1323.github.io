@@ -23,12 +23,12 @@ const items = [
 
 <button id="palette-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
   <Search size={20} aria-hidden="true" />
-  <span class="sr">Open command menu</span>
+  <span class="sr">Search and commands</span>
 </button>
 
 <dialog id="palette" aria-labelledby="palette-title" data-url={Astro.site?.href ?? site.name}>
   <h2 id="palette-title" class="sr">
-    Command menu
+    Commands
   </h2>
   <div class="head">
     <input

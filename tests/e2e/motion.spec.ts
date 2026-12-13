@@ -45,10 +45,10 @@ test('back to top returns to the start of the page', async ({ page }) => {
 
 test('command menu opens by keyboard, filters, navigates and restores focus', async ({ page }) => {
   await page.goto('/about/');
-  const open = page.getByRole('button', { name: 'Open command menu' });
+  const open = page.getByRole('button', { name: 'Search and commands' });
   await open.focus();
   await page.keyboard.press('Control+k');
-  const dialog = page.getByRole('dialog', { name: 'Command menu' });
+  const dialog = page.getByRole('dialog', { name: 'Commands' });
   await expect(dialog).toBeVisible();
   await expect(page.getByLabel('Filter commands')).toBeFocused();
   await page.keyboard.press('Escape');
@@ -106,4 +106,43 @@ test('the hero mark answers the pointer and settles when it leaves', async ({ pa
   await expect(page.locator('.art circle.hot')).toHaveCount(1);
   await page.mouse.move(5, 5);
   await expect(page.locator('.art circle.hot')).toHaveCount(0);
+});
+
+test('content below the screen reveals once, and nothing stays hidden', async ({ page }) => {
+  await page.goto('/about/');
+  await page.goto('/');
+  const heading = page.getByRole('heading', { name: 'Award', exact: true });
+  await expect(heading).toHaveClass(/pre-reveal/);
+  await heading.scrollIntoViewIfNeeded();
+  await expect(heading).toHaveClass(/revealed/);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(heading).toHaveClass(/revealed/);
+});
+
+test('an anchor jump to the end leaves nothing hidden above it', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(page.locator('.pre-reveal')).toHaveCount(0);
+});
+
+test('nothing is hidden without JavaScript or with reduced motion', async ({ browser }) => {
+  for (const options of [{ javaScriptEnabled: false }, { reducedMotion: 'reduce' as const }]) {
+    const context = await browser.newContext(options);
+    const page = await context.newPage();
+    await page.goto('/projects/termexplorer/');
+    await expect(page.locator('.pre-reveal')).toHaveCount(0);
+    await context.close();
+  }
+});
+
+test('diagram can be stepped through and reset', async ({ page }) => {
+  await page.goto('/projects/termexplorer/');
+  const figure = page.locator('figure', { has: page.locator('[data-step]') });
+  await figure.getByRole('button', { name: 'Step through' }).click();
+  await expect(figure.getByRole('status')).toContainText('Step 1 of');
+  await figure.getByRole('button', { name: 'Next' }).press('Enter');
+  await expect(figure.getByRole('status')).toContainText('Step 2 of');
+  await expect(figure.locator('li.on')).toHaveCount(1);
+  await figure.getByRole('button', { name: 'Reset' }).click();
+  await expect(figure.locator('li.on')).toHaveCount(0);
 });
