@@ -1,0 +1,38 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Article.astro';
+import { getArticles, type Article } from '../../lib/journal';
+
+export async function getStaticPaths() {
+  const all = await getArticles();
+  return all.map((article, i) => ({
+    params: { slug: article.id },
+    props: {
+      article,
+      newer: all[i - 1],
+      older: all[i + 1],
+      related: all
+        .filter(
+          (other) =>
+            other !== article &&
+            other.data.relatedProjects.some((p) =>
+              article.data.relatedProjects.some((q) => q.id === p.id),
+            ),
+        )
+        .slice(0, 3),
+    },
+  }));
+}
+interface Props {
+  article: Article;
+  newer: Article | undefined;
+  older: Article | undefined;
+  related: Article[];
+}
+const { article, newer, older, related } = Astro.props;
+const { Content, headings } = await render(article);
+---
+
+<Layout {article} {headings} {newer} {older} {related}>
+  <Content />
+</Layout>

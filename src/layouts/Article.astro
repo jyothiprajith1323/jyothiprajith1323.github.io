@@ -1,0 +1,310 @@
+---
+import { getEntries } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import Diagram from '../components/Diagram.astro';
+import ArticleList from '../components/journal/ArticleList.astro';
+import { site } from '../data/site';
+import { formatDate, readingMinutes, slugify, type Article } from '../lib/journal';
+import Base from './Base.astro';
+
+interface Props {
+  article: Article;
+  headings: MarkdownHeading[];
+  newer: Article | undefined;
+  older: Article | undefined;
+  related: Article[];
+}
+const { article, headings, newer, older, related } = Astro.props;
+const d = article.data;
+const projects = await getEntries(d.relatedProjects);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.publishedAt.toISOString(),
+  ...(d.updatedAt && { dateModified: d.updatedAt.toISOString() }),
+  author: { '@type': 'Person', name: site.name, url: new URL('/', Astro.site).href },
+  mainEntityOfPage: url,
+};
+---
+
+<Base title={d.title} description={d.description} noindex={d.draft} article>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <article class="wrap page-head">
+    <nav aria-label="Breadcrumb" class="meta crumbs">
+      <a href="/journal/">Journal</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/journal/category/${slugify(d.category)}/`}>{d.category}</a>
+    </nav>
+    {d.draft && <p class="draft marker meta">Draft, not published</p>}
+    <h1>{d.title}</h1>
+    <p class="summary">{d.description}</p>
+    <p class="meta">
+      Published {formatDate(d.publishedAt)}
+      {d.updatedAt && ` · Updated ${formatDate(d.updatedAt)}`} · {readingMinutes(article)} min read
+    </p>
+    {d.tags.length > 0 && (
+      <ul class="tags" aria-label="Tags">
+        {d.tags.map((t) => (
+          <li>{t}</li>
+        ))}
+      </ul>
+    )}
+    {projects.length > 0 && (
+      <p>
+        Related project:{' '}
+        {projects.map((p) => (
+          <a class="link" href={`/projects/${p.id}/`}>
+            {p.data.title}
+          </a>
+        ))}
+      </p>
+    )}
+
+    <div class="layout">
+      <details class="toc toc-small">
+        <summary>On this page</summary>
+        <nav aria-label="Table of contents">
+          <ul>
+            {toc.map((h) => (
+              <li class={`d${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </details>
+
+      <div class="prose">
+        {d.diagram && <Diagram stages={d.diagram} caption={d.diagramCaption!} />}
+        <slot />
+        {d.toConfirm.length > 0 && (
+          <section class="confirm" aria-labelledby="confirm">
+            <h2 id="confirm">To confirm before publishing</h2>
+            <ul>
+              {d.toConfirm.map((c) => (
+                <li>{c}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      <nav class="toc toc-wide" aria-label="Table of contents">
+        <p class="meta">On this page</p>
+        <ul>
+          {toc.map((h) => (
+            <li class={`d${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+
+    <p class="sr" role="status" id="copy-status" />
+
+    {(newer || older) && (
+      <nav class="pager" aria-label="More articles">
+        {older && (
+          <a class="link" href={`/journal/${older.id}/`}>
+            Previous: {older.data.title}
+          </a>
+        )}
+        {newer && (
+          <a class="link" href={`/journal/${newer.id}/`}>
+            Next: {newer.data.title}
+          </a>
+        )}
+      </nav>
+    )}
+    {related.length > 0 && (
+      <>
+        <h2>Related articles</h2>
+        <ArticleList articles={related} />
+      </>
+    )}
+  </article>
+</Base>
+
+<script>
+  const status = document.getElementById('copy-status')!;
+  for (const pre of document.querySelectorAll<HTMLElement>('.prose pre')) {
+    const box = document.createElement('div');
+    box.className = 'code';
+    const bar = document.createElement('div');
+    bar.className = 'code-bar';
+    const lang = document.createElement('span');
+    lang.textContent = pre.dataset['language'] ?? 'text';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector('code')!.textContent ?? '');
+        status.textContent = 'Code copied';
+        button.textContent = 'Copied';
+      } catch {
+        status.textContent = 'Copy failed';
+        button.textContent = 'Copy failed';
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 2000);
+    });
+    bar.append(lang, button);
+    pre.before(box);
+    box.append(bar, pre);
+  }
+</script>
+
+<style>
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.3rem + 3vw, 3.25rem);
+    max-width: 22ch;
+  }
+  .summary {
+    font-size: 1.25rem;
+    color: var(--text-2);
+    max-width: 60ch;
+  }
+  .layout {
+    margin-top: var(--s6);
+    border-top: 1px solid var(--border);
+    padding-top: var(--s5);
+  }
+  .toc ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .toc a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+    font-size: 0.9375rem;
+  }
+  .toc .d3 {
+    padding-left: var(--s4);
+  }
+  .toc summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+  }
+  .toc-wide {
+    display: none;
+  }
+  .prose {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    max-width: 70ch;
+  }
+  .prose :global(h2) {
+    font: 600 1.5rem/1.3 var(--sans);
+    margin-top: var(--s6);
+  }
+  .prose :global(h3) {
+    font-size: 1.1875rem;
+    margin-top: var(--s5);
+  }
+  .prose :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    border: 1px solid var(--border);
+    padding: var(--s2) var(--s3);
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose :global(.code) {
+    margin-block: var(--s4);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .prose :global(.code pre) {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .prose :global(.code-bar) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: var(--s4);
+    border-bottom: 1px solid var(--border);
+    font: 400 0.75rem var(--mono);
+    text-transform: uppercase;
+  }
+  .prose :global(.code-bar button) {
+    min-width: 88px;
+    min-height: 44px;
+    border: 0;
+    border-left: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .confirm {
+    border: 1px dashed var(--accent);
+    border-radius: 8px;
+    padding: var(--s4);
+    margin-top: var(--s6);
+  }
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s4);
+    margin-block: var(--s6);
+  }
+  @media (min-width: 1100px) {
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 46rem) 16rem;
+      justify-content: space-between;
+      gap: var(--s6);
+    }
+    .toc-small {
+      display: none;
+    }
+    .toc-wide {
+      display: block;
+      position: sticky;
+      top: var(--s5);
+      align-self: start;
+      max-height: calc(100vh - 3rem);
+      overflow-y: auto;
+    }
+  }
+  @media print {
+    .toc,
+    .pager {
+      display: none;
+    }
+  }
+</style>

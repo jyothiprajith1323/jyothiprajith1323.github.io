@@ -1,10 +1,13 @@
 ---
+import ArticleList from '../components/journal/ArticleList.astro';
 import Base from '../layouts/Base.astro';
+import { getArticles } from '../lib/journal';
 import Monogram from '../components/Monogram.astro';
 import Out from '../components/Out.astro';
 import ProjectList from '../components/ProjectList.astro';
 import { award, education, experience, links } from '../data/site';
 const github = links[0]!.href;
+const latest = (await getArticles()).slice(0, 2);
 ---
 
 <Base>
@@ -56,6 +59,21 @@ const github = links[0]!.href;
       <ProjectList />
     </div>
   </section>
+
+  {latest.length > 0 && (
+    <section class="section" aria-labelledby="journal">
+      <div class="wrap">
+        <p class="meta">Journal</p>
+        <h2 id="journal">Latest articles</h2>
+        <ArticleList articles={latest} />
+        <p>
+          <a class="link" href="/journal/">
+            All articles
+          </a>
+        </p>
+      </div>
+    </section>
+  )}
 
   <section class="section" aria-labelledby="focus">
     <div class="wrap">

@@ -16,3 +16,11 @@ Decisions:
   `src/assets/projects/` and go through `astro:assets` (WebP, `srcset`, fixed dimensions). Diagrams
   are HTML, so they reflow, follow the theme and can be read aloud.
 - **Resume is HTML with print styles.** No approved public PDF exists.
+
+## Journal
+
+`src/content/journal/` holds articles, `draft` defaulting to true. All pages, lists and the feed read
+them through `getArticles()` in `src/lib/journal.ts`. With nothing published there are no article or
+category pages, no navigation link, and `/journal/` is `noindex` and left out of the sitemap.
+`DRAFTS=1` builds drafts into `dist-drafts/`, which is used for review and tests and never deployed.
+Tag pages, search and math rendering are not built: no article needs them yet.

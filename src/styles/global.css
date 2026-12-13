@@ -254,3 +254,25 @@ code {
     padding-block: 8pt;
   }
 }
+
+.astro-code {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: var(--s4);
+  font-size: 0.875rem;
+}
+/* Shiki inlines the light colors; swap to its dark variables on screen only. */
+@media screen {
+  :root[data-theme='dark'] .astro-code,
+  :root[data-theme='dark'] .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .astro-code,
+  :root:not([data-theme]) .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+}
