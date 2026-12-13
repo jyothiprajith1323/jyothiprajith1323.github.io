@@ -59,3 +59,17 @@ the field.
 - Reading progress is absent where `animation-timeline` is unsupported.
 - No ambient hero motion. No syntax line highlighting.
 - No manual screen-reader pass, no physical low-end device and no network throttling run.
+
+## Production check
+
+Merged as `00e651c` (PR #7) and deployed. Live Lighthouse, median of three:
+
+| Page              | Scores       | LCP              | CLS   | TBT           |
+| ----------------- | ------------ | ---------------- | ----- | ------------- |
+| Home, mobile      | 100 all four | 903 ms (was 902) | 0.012 | 32 ms (was 9) |
+| Home, desktop     | 100 all four | 266 ms (was 251) | 0     | 0 ms          |
+| Projects, mobile  | 100 all four | 908 ms (was 908) | 0     | 6 ms          |
+| Projects, desktop | 100 all four | 343 ms (was 363) | 0     | 0 ms          |
+
+`/TermExplorer/`, `/Rustbound/` and `/resume.pdf` return 200, draft articles return 404, Ctrl+K
+navigates, and there were no console errors or overflow at 390 px.
