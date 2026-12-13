@@ -1,0 +1,61 @@
+---
+// An authentic capture, linked to its full-size file.
+import { getImage, Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  shot: CollectionEntry<'projects'>['data']['shots'][number];
+  eager?: boolean;
+  sizes?: string;
+}
+const { shot, eager = false, sizes = '(min-width: 1240px) 1190px, 94vw' } = Astro.props;
+const full = await getImage({ src: shot.src, format: 'webp' });
+---
+
+<figure>
+  <a href={full.src}>
+    <Image
+      src={shot.src}
+      alt={shot.alt}
+      widths={[480, 800, 1200, shot.src.width]}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+    />
+    <span class="sr">(open full size)</span>
+  </a>
+  <figcaption class="meta">{shot.caption}</figcaption>
+</figure>
+
+<style>
+  figure {
+    margin: 0;
+  }
+  a {
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #111;
+  }
+  a:hover {
+    border-color: var(--accent);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* On narrow screens, show the left part of a capture at a readable size; tap for all of it. */
+  @media (max-width: 639px) {
+    img {
+      aspect-ratio: 1;
+      object-fit: cover;
+      object-position: left top;
+    }
+  }
+  figcaption {
+    margin-top: var(--s2);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+</style>

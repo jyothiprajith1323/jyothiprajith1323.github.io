@@ -76,7 +76,16 @@ export const skills = [
   { group: 'Supporting languages', items: ['Python', 'Java', 'SQL'] },
   {
     group: 'Infrastructure (applied)',
-    items: ['AWS', 'Git', 'GitHub', 'CI/CD', 'Backend systems', 'Databases', 'DevOps'],
+    items: [
+      'AWS',
+      'Git',
+      'GitHub',
+      'CI/CD',
+      'Backend development',
+      'Android development',
+      'Databases',
+      'DevOps',
+    ],
   },
   {
     group: 'Security',

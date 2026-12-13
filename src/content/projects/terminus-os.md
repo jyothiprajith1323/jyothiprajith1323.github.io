@@ -1,62 +1,64 @@
 ---
 title: Terminus-OS
 order: 2
-summary: A hobby operating system project in Rust, intended to study computer systems from first principles. Early stage, with repository scaffolding only so far.
+summary: A hobby operating system project in Rust for studying computer systems from first principles. The public repository holds scaffolding only so far.
+problem: Using an operating system hides how memory, interrupts, storage and scheduling actually work.
 category: Operating systems / low-level engineering
 language: Rust (planned)
-status: Early stage, scaffolding
+maturity: Early-stage exploration
+statusNote: no kernel code yet
+stack: [Rust]
 repo: https://github.com/Terminus-OS/Terminus-OS
-flow:
-  - Boot (planned)
-  - Kernel initialization (planned)
-  - Memory management (planned)
-  - Filesystems and networking (planned)
-flowCaption: Learning roadmap, not an implemented architecture.
+diagram:
+  - boundary: Planned first
+    steps: [Boot, Kernel initialization]
+  - boundary: Planned later
+    steps: [Memory management, Filesystems, Networking]
+diagramCaption: A conceptual learning roadmap. None of these stages is implemented.
 ---
+
+## Overview
+
+An operating-system project for learning how a computer works by building the layers, rather than only reading about them.
 
 ## Problem
 
-Using an operating system hides how memory, interrupts, storage and scheduling actually work.
+Using an operating system hides how memory, interrupts, storage and scheduling work.
 
-## Motivation
+## Current status
 
-To learn those mechanisms by building them, rather than only reading about them.
+- **Implemented:** project description, licence and contribution guidelines.
+- **In progress:** nothing visible in the public repository.
+- **Planned:** boot and kernel initialization.
+- **Research objectives:** memory management, filesystems, networking and systems programming in Rust.
 
-## Engineering objectives
+## Technical objectives
 
-Explore kernels, memory management, filesystems, networking and systems programming in Rust.
+Explore kernels from the boot sequence upwards, in Rust.
 
 ## Architecture
 
-Not yet defined in the public repository. The diagram above is a learning roadmap.
+Not yet defined in the public repository. The diagram is a learning roadmap, not a design.
 
-## Major components
+## Important components
 
 None implemented yet.
 
-## Implementation decisions
+## Engineering decisions
 
-None recorded yet.
+None recorded yet; the decision log is a placeholder.
 
-## Challenges
+## Implementation challenges
 
-The main open work is the first one: a minimal kernel that boots and can report what it is doing.
-
-## Trade-offs
-
-Still to be decided.
+The first open task is a minimal kernel that boots and can report what it is doing.
 
 ## Testing and validation
 
 There is no code to test yet.
 
-## Verified results
+## Known limitations
 
-The repository contains the project description, licence, contribution guidelines and placeholders for the roadmap and decision log.
-
-## Limitations
-
-This is not a usable or production-ready operating system. No boot process, memory management, interrupt handling, scheduling, filesystem, networking or drivers are implemented in the public repository.
+This is not a usable operating system. No boot process, memory management, interrupt handling, scheduling, filesystem, networking or drivers are implemented.
 
 ## Future direction
 
