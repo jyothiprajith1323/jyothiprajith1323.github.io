@@ -1,6 +1,7 @@
 ---
 import ArticleList from '../components/journal/ArticleList.astro';
 import Base from '../layouts/Base.astro';
+import Boot from '../components/Boot.astro';
 import { getArticles } from '../lib/journal';
 import Monogram from '../components/Monogram.astro';
 import Out from '../components/Out.astro';
@@ -11,6 +12,7 @@ const latest = (await getArticles()).slice(0, 2);
 ---
 
 <Base>
+  <Boot />
   <section class="wrap hero grid">
     <div class="intro">
       <p class="meta marker">India / Systems software / CSE ’29</p>
@@ -47,6 +49,7 @@ const latest = (await getArticles()).slice(0, 2);
         <path d="M0 8H92L120 36H212L232 16H320M0 56H60L80 36H120M212 36L240 60H320"></path>
         <circle cx="120" cy="36" r="4"></circle>
         <circle cx="212" cy="36" r="4"></circle>
+        <path class="live" d="M0 8H92L120 36H212L232 16H320"></path>
         <circle class="on" cx="320" cy="16" r="5"></circle>
       </svg>
     </div>
@@ -134,6 +137,57 @@ const latest = (await getArticles()).slice(0, 2);
   </section>
 </Base>
 
+<script>
+  // Dots near the pointer swell and one grid dot turns red. No frame loop: idle means no work.
+  const art = document.querySelector<HTMLElement>('.art')!;
+  const dots = [...art.querySelectorAll<SVGCircleElement>('circle.lit, circle.field')];
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const centres = () =>
+    dots.map((d) => {
+      const b = d.getBoundingClientRect();
+      return [b.x + b.width / 2, b.y + b.height / 2] as const;
+    });
+  let at: ReturnType<typeof centres> = [];
+  const reset = () => {
+    for (const d of dots) {
+      d.style.removeProperty('--near');
+      d.classList.remove('hot');
+    }
+  };
+  art.addEventListener('pointerenter', () => (at = centres()));
+  art.addEventListener('pointerleave', reset);
+  art.addEventListener('pointermove', (e) => {
+    if (!fine.matches || still.matches) return;
+    if (!at.length) at = centres();
+    let hot: SVGCircleElement | undefined;
+    let best = Infinity;
+    dots.forEach((d, i) => {
+      const dist = Math.hypot(at[i]![0] - e.clientX, at[i]![1] - e.clientY);
+      d.style.setProperty('--near', Math.max(0, 1 - dist / 90).toFixed(2));
+      d.classList.remove('hot');
+      if (d.classList.contains('field') && dist < best) [hot, best] = [d, dist];
+    });
+    hot?.classList.add('hot');
+  });
+  addEventListener('scroll', () => (at = []), { passive: true });
+  addEventListener('resize', () => (at = []));
+  // A click sends one ripple outwards.
+  art.addEventListener('click', (e) => {
+    if (still.matches) return;
+    const style = getComputedStyle(art);
+    const duration = parseFloat(style.getPropertyValue('--t-std'));
+    for (const d of dots) {
+      const b = d.getBoundingClientRect();
+      const dist = Math.hypot(b.x + b.width / 2 - e.clientX, b.y + b.height / 2 - e.clientY);
+      d.animate([{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }], {
+        duration,
+        delay: dist,
+      });
+    }
+  });
+</script>
+
 <style>
   .hero {
     padding-block: var(--s6);
@@ -164,7 +218,7 @@ const latest = (await getArticles()).slice(0, 2);
     padding: var(--s5);
     border: 1px solid var(--border);
     border-radius: 24px;
-    animation: enter 350ms ease-out;
+    animation: enter var(--t-reveal) var(--ease-out);
   }
   .work {
     padding-top: var(--s5);
@@ -190,6 +244,31 @@ const latest = (await getArticles()).slice(0, 2);
   .trace .on {
     fill: var(--accent);
     stroke: none;
+  }
+  /* Pointer response: values are set by the script, the movement settles by transition. */
+  .art :global(circle.lit),
+  .art :global(circle.field) {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(calc(1 + var(--near, 0) * var(--grow, 0.3)));
+    transition:
+      transform var(--t-std) var(--ease-spring),
+      fill var(--t-fast) var(--ease-std);
+  }
+  .art :global(circle.field) {
+    --grow: 2.5;
+  }
+  .art :global(circle.hot) {
+    fill: var(--accent);
+  }
+  .trace .live {
+    stroke: var(--accent);
+    stroke-dasharray: 400;
+    stroke-dashoffset: 400;
+    transition: stroke-dashoffset var(--t-emph) var(--ease-emph);
+  }
+  .art:hover .live {
+    stroke-dashoffset: 0;
   }
   @keyframes enter {
     from {

@@ -25,7 +25,11 @@ const articles = (await getArticles()).filter((a) =>
 <Base title={`${data.title} case study`} description={data.summary}>
   <article class="wrap page-head">
     <p class="meta marker">{data.category}</p>
-    <h1 class="dot">{data.title}</h1>
+    <h1 class="dot">
+      <span style={`display: inline-block; view-transition-name: title-${Astro.params.id}`}>
+        {data.title}
+      </span>
+    </h1>
     <p class="summary">{data.summary}</p>
     <dl class="facts">
       <div>
@@ -59,7 +63,7 @@ const articles = (await getArticles()).filter((a) =>
 
     {leadShot && (
       <div class="shots">
-        <Shot shot={leadShot} eager />
+        <Shot shot={leadShot} name={`shot-${Astro.params.id}`} eager />
         <div class="grid">
           {moreShots.map((shot) => (
             <div class="span-6">

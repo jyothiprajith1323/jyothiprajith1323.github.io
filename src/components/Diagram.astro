@@ -9,6 +9,15 @@ const { stages, caption } = Astro.props;
 ---
 
 <figure>
+  <p class="controls">
+    <button type="button" class="button" data-step>
+      Step through
+    </button>
+    <button type="button" class="button" data-reset disabled>
+      Reset
+    </button>
+    <span class="meta" role="status"></span>
+  </p>
   <ol class="stages">
     {stages.map((stage) => (
       <li class:list={{ trust: stage.trust }}>
@@ -27,7 +36,68 @@ const { stages, caption } = Astro.props;
   <figcaption>Illustration. {caption}</figcaption>
 </figure>
 
+<script>
+  // Highlights the existing steps in order. It adds no claims of its own.
+  for (const figure of document.querySelectorAll('figure:has([data-step])')) {
+    const steps = [...figure.querySelectorAll<HTMLElement>('.stages ol li')];
+    const next = figure.querySelector<HTMLButtonElement>('[data-step]')!;
+    const reset = figure.querySelector<HTMLButtonElement>('[data-reset]')!;
+    const status = figure.querySelector('[role=status]')!;
+    let at = -1;
+    const show = () => {
+      steps.forEach((li, i) => {
+        li.classList.toggle('on', i === at);
+        li.classList.toggle('done', i < at);
+      });
+      reset.disabled = at < 0;
+      next.textContent = at < 0 ? 'Step through' : at === steps.length - 1 ? 'Start over' : 'Next';
+      status.textContent =
+        at < 0 ? '' : `Step ${at + 1} of ${steps.length}: ${steps[at]!.textContent!.trim()}`;
+    };
+    next.addEventListener('click', () => {
+      at = (at + 1) % steps.length;
+      show();
+    });
+    reset.addEventListener('click', () => {
+      at = -1;
+      next.focus();
+      show();
+    });
+  }
+</script>
+
 <style>
+  .controls {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s3);
+  }
+  :global(.js) .controls {
+    display: flex;
+  }
+  .controls .meta {
+    margin: 0;
+  }
+  .stages ol li {
+    transition:
+      background-color var(--t-fast) var(--ease-std),
+      border-color var(--t-fast) var(--ease-std),
+      transform var(--t-std) var(--ease-spring);
+  }
+  .stages ol li.done {
+    border-color: var(--accent);
+  }
+  .stages ol li.on {
+    background: var(--text);
+    color: var(--bg);
+    transform: scale(1.04);
+  }
+  @media print {
+    :global(.js) .controls {
+      display: none;
+    }
+  }
   figure {
     margin: var(--s6) 0;
   }

@@ -33,6 +33,7 @@ const jsonLd = {
 
 <Base title={d.title} description={d.description} noindex={d.draft} article>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <div class="read" aria-hidden="true"></div>
   <article class="wrap page-head">
     <nav aria-label="Breadcrumb" class="meta crumbs">
       <a href="/journal/">Journal</a>
@@ -131,6 +132,26 @@ const jsonLd = {
 </Base>
 
 <script>
+  // Mark the section being read in both tables of contents.
+  const toc = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  // Only headings listed in the contents; the draft checklist is not one of them.
+  const heads = [...document.querySelectorAll<HTMLElement>('.prose :is(h2, h3)[id]')].filter((h) =>
+    toc.some((a) => a.hash === `#${h.id}`),
+  );
+  const mark = () => {
+    // The last sections may be too short to reach the reading line.
+    const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const current = end
+      ? heads.at(-1)
+      : heads.filter((h) => h.getBoundingClientRect().top < innerHeight * 0.3).pop();
+    for (const a of toc) {
+      if (a.hash === `#${(current ?? heads[0])?.id}`) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    }
+  };
+  addEventListener('scroll', mark, { passive: true });
+  mark();
+
   const status = document.getElementById('copy-status')!;
   for (const pre of document.querySelectorAll<HTMLElement>('.prose pre')) {
     const box = document.createElement('div');
@@ -142,16 +163,21 @@ const jsonLd = {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = 'Copy';
+    // The label carries the state; the mark in ::before only reinforces it.
+    const state = (name: string, label: string) => {
+      button.dataset['state'] = name;
+      button.textContent = label;
+    };
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(pre.querySelector('code')!.textContent ?? '');
         status.textContent = 'Code copied';
-        button.textContent = 'Copied';
+        state('done', 'Copied');
       } catch {
         status.textContent = 'Copy failed';
-        button.textContent = 'Copy failed';
+        state('failed', 'Copy failed');
       }
-      setTimeout(() => (button.textContent = 'Copy'), 2000);
+      setTimeout(() => state('', 'Copy'), 2000);
     });
     bar.append(lang, button);
     pre.before(box);
@@ -268,6 +294,60 @@ const jsonLd = {
     color: var(--text);
     font: inherit;
     cursor: pointer;
+  }
+  .prose :global(.code-bar button::before) {
+    content: '⧉';
+    display: inline-block;
+    margin-right: var(--s2);
+    transition: transform var(--t-std) var(--ease-spring);
+  }
+  .prose :global(.code-bar button[data-state='done']::before) {
+    content: '✓';
+    transform: scale(1.3);
+  }
+  .prose :global(.code-bar button[data-state='failed']::before) {
+    content: '✕';
+    color: var(--accent);
+  }
+  .prose :global(.code-bar button:hover) {
+    background: var(--surface-2);
+  }
+  .toc a {
+    border-left: 2px solid transparent;
+    padding-left: var(--s2);
+  }
+  .toc a[aria-current] {
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+  .read {
+    display: none;
+  }
+  /* Reading progress follows the scroll position itself, without a script. */
+  @supports (animation-timeline: scroll()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .read {
+        display: block;
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 40;
+        height: 2px;
+        background: var(--accent);
+        transform-origin: left;
+        animation: read linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+  @keyframes read {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(.prose)) {
+      scroll-behavior: smooth;
+    }
   }
   .confirm {
     border: 1px dashed var(--accent);

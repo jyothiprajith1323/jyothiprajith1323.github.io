@@ -79,7 +79,8 @@ test('theme follows the system, toggles and persists', async ({ page }) => {
   const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(await bg()).toBe('rgb(17, 17, 17)');
   await page.getByRole('button', { name: 'Switch to light theme' }).click();
-  expect(await bg()).toBe('rgb(240, 240, 237)');
+  // The reveal transition applies the theme in its own frame.
+  await expect.poll(bg).toBe('rgb(240, 240, 237)');
   await page.goto('/about/');
   expect(await bg()).toBe('rgb(240, 240, 237)');
   await page.reload();

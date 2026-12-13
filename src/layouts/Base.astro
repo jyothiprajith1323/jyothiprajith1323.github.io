@@ -1,9 +1,10 @@
 ---
 import '../styles/global.css';
 import textFont from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url';
-import { Menu, Moon, Sun, X } from '@lucide/astro';
+import { ArrowUp, Menu, Moon, Sun, X } from '@lucide/astro';
 import Monogram from '../components/Monogram.astro';
 import Out from '../components/Out.astro';
+import Palette from '../components/Palette.astro';
 import { links, nav, site } from '../data/site';
 import { getArticles } from '../lib/journal';
 
@@ -69,6 +70,19 @@ const jsonLd = {
     <script is:inline>
       // Runs before first paint so a saved theme never flashes.
       document.documentElement.classList.add('js');
+      // Startup sequence: homepage, once per session, never under reduced motion.
+      try {
+        if (
+          location.pathname === '/' &&
+          !sessionStorage.getItem('booted') &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          sessionStorage.setItem('booted', '1');
+          document.documentElement.classList.add('boot');
+        }
+      } catch {
+        /* no storage: skip the sequence */
+      }
       try {
         const t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
@@ -77,7 +91,7 @@ const jsonLd = {
       }
     </script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip" href="#main">
       Skip to content
     </a>
@@ -111,6 +125,7 @@ const jsonLd = {
             ))}
           </ul>
         </nav>
+        <Palette />
         <button id="theme" type="button" aria-label="Switch color theme">
           <Moon class="moon" size={20} aria-hidden="true" />
           <Sun class="sun" size={20} aria-hidden="true" />
@@ -122,6 +137,10 @@ const jsonLd = {
     </main>
     <footer>
       <div class="wrap foot">
+        <a class="link top" href="#top">
+          Back to top
+          <ArrowUp size={16} aria-hidden="true" />
+        </a>
         <p class="meta">
           {site.name} · {site.specialization}
         </p>
@@ -144,13 +163,25 @@ const jsonLd = {
         theme.setAttribute('aria-label', `Switch to ${isDark() ? 'light' : 'dark'} theme`);
       theme.addEventListener('click', () => {
         const next = isDark() ? 'light' : 'dark';
-        root.dataset['theme'] = next;
-        try {
-          localStorage.setItem('theme', next);
-        } catch {
-          /* preference lasts for this page only */
-        }
-        label();
+        const apply = () => {
+          root.dataset['theme'] = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch {
+            /* preference lasts for this page only */
+          }
+          label();
+        };
+        if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches)
+          return apply();
+        // The new theme is revealed in a circle from the button.
+        const box = theme.getBoundingClientRect();
+        root.style.setProperty('--reveal-x', `${box.x + box.width / 2}px`);
+        root.style.setProperty('--reveal-y', `${box.y + box.height / 2}px`);
+        root.classList.add('theme-reveal');
+        void document
+          .startViewTransition(apply)
+          .finished.finally(() => root.classList.remove('theme-reveal'));
       });
       system.addEventListener('change', label);
       label();
@@ -165,6 +196,32 @@ const jsonLd = {
           menu.focus();
         }
       });
+    </script>
+    <script>
+      // Reveal once. Only what starts below the screen is ever hidden, so nothing flashes and
+      // the page is complete without scripts.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // The top margin counts everything already passed as visible, so an anchor jump
+        // cannot leave hidden content above the screen.
+        const watch = new IntersectionObserver(
+          (entries) => {
+            let n = 0;
+            for (const { target, isIntersecting } of entries) {
+              if (!isIntersecting) continue;
+              (target as HTMLElement).style.setProperty('--n', String(n++ % 4));
+              target.classList.replace('pre-reveal', 'revealed');
+              watch.unobserve(target);
+            }
+          },
+          { rootMargin: '100000px 0px 0px 0px' },
+        );
+        const groups = 'main :is(.section h2, .others > li, figure, .rows > li)';
+        for (const el of document.querySelectorAll(groups)) {
+          if (el.closest('.prose') || el.getBoundingClientRect().top < innerHeight) continue;
+          el.classList.add('pre-reveal');
+          watch.observe(el);
+        }
+      }
     </script>
   </body>
 </html>
@@ -193,6 +250,7 @@ const jsonLd = {
   }
   header {
     border-bottom: 1px solid var(--border);
+    view-transition-name: site-header;
   }
   .bar {
     display: flex;
@@ -222,10 +280,26 @@ const jsonLd = {
     min-height: 44px;
     text-decoration: none;
     font-size: 0.9375rem;
-    border-bottom: 2px solid transparent;
+    position: relative;
   }
-  #nav a[aria-current] {
-    border-bottom-color: var(--accent);
+  #nav a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--text);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--t-std) var(--ease-out);
+  }
+  #nav a:hover::after {
+    transform: scaleX(1);
+  }
+  /* Named, so the marker travels to the new page's link. */
+  #nav a[aria-current]::after {
+    background: var(--accent);
+    transform: scaleX(1);
+    view-transition-name: nav-mark;
   }
   #menu,
   #theme {
@@ -242,6 +316,17 @@ const jsonLd = {
     color: var(--text);
     font: 400 0.875rem var(--sans);
     cursor: pointer;
+    transition:
+      border-color var(--t-fast) var(--ease-std),
+      transform var(--t-instant) var(--ease-std);
+  }
+  #menu:hover,
+  #theme:hover {
+    border-color: var(--text);
+  }
+  #menu:active,
+  #theme:active {
+    transform: scale(0.95);
   }
   .js #theme {
     display: inline-flex;
@@ -272,6 +357,20 @@ const jsonLd = {
     #nav {
       order: 3;
       width: 100%;
+      transition:
+        opacity var(--t-std) var(--ease-out),
+        translate var(--t-std) var(--ease-out),
+        display var(--t-std) allow-discrete;
+    }
+    .js #menu[aria-expanded='false'] ~ #nav {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+    @starting-style {
+      .js #menu[aria-expanded='true'] ~ #nav {
+        opacity: 0;
+        translate: 0 -6px;
+      }
     }
     .js #menu {
       display: inline-flex;
@@ -304,5 +403,17 @@ const jsonLd = {
   }
   .foot p {
     margin: 0;
+  }
+  .top {
+    order: 3;
+  }
+  .top:hover > svg,
+  .top:focus-visible > svg {
+    transform: translateY(-3px);
+  }
+  @media print {
+    .top {
+      display: none;
+    }
   }
 </style>

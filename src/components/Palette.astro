@@ -1,0 +1,257 @@
+---
+// Command palette. Items are plain links and buttons rendered at build time, so drafts never appear.
+import { getCollection } from 'astro:content';
+import { Search } from '@lucide/astro';
+import { links, nav, site } from '../data/site';
+import { getArticles } from '../lib/journal';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const articles = await getArticles();
+const items = [
+  { group: 'Page', label: 'Home', href: '/' },
+  ...nav.map((n) => ({
+    group: 'Page',
+    label: n.label === 'Work' ? 'Projects' : n.label,
+    href: n.href,
+  })),
+  ...(articles.length ? [{ group: 'Page', label: 'Journal', href: '/journal/' }] : []),
+  ...projects.map((p) => ({ group: 'Project', label: p.data.title, href: `/projects/${p.id}/` })),
+  ...articles.map((a) => ({ group: 'Article', label: a.data.title, href: `/journal/${a.id}/` })),
+  ...links.map((l) => ({ group: 'Link', label: l.label, href: l.href })),
+];
+---
+
+<button id="palette-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+  <Search size={20} aria-hidden="true" />
+  <span class="sr">Search and commands</span>
+</button>
+
+<dialog id="palette" aria-labelledby="palette-title" data-url={Astro.site?.href ?? site.name}>
+  <h2 id="palette-title" class="sr">
+    Commands
+  </h2>
+  <div class="head">
+    <input
+      id="palette-input"
+      type="search"
+      placeholder="Type to filter"
+      aria-label="Filter commands"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button type="button" id="palette-close">
+      Esc
+    </button>
+  </div>
+  <ul>
+    {items.map((item) => (
+      <li>
+        <a href={item.href}>
+          <span>{item.label}</span>
+          <span class="meta">{item.group}</span>
+        </a>
+      </li>
+    ))}
+    <li>
+      <button type="button" data-action="theme">
+        <span>Switch color theme</span>
+        <span class="meta">Action</span>
+      </button>
+    </li>
+    <li>
+      <button type="button" data-action="copy">
+        <span>Copy portfolio URL</span>
+        <span class="meta">Action</span>
+      </button>
+    </li>
+  </ul>
+  <p class="meta" id="palette-status" role="status"></p>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('palette') as HTMLDialogElement;
+  const opener = document.getElementById('palette-open')!;
+  const input = document.getElementById('palette-input') as HTMLInputElement;
+  const status = document.getElementById('palette-status')!;
+  const rows = [...dialog.querySelectorAll('li')];
+  const visible = () =>
+    rows.filter((r) => !r.hidden).map((r) => r.firstElementChild as HTMLElement);
+  let returnTo: HTMLElement | null = null;
+
+  const filter = () => {
+    const q = input.value.trim().toLowerCase();
+    for (const row of rows) row.hidden = !row.textContent!.toLowerCase().includes(q);
+    const n = visible().length;
+    status.textContent = q ? `${n} ${n === 1 ? 'result' : 'results'}` : '';
+  };
+  const open = () => {
+    if (dialog.open) return;
+    returnTo = document.activeElement as HTMLElement | null;
+    input.value = '';
+    filter();
+    dialog.showModal();
+    input.focus();
+  };
+  opener.addEventListener('click', open);
+  dialog.addEventListener('close', () => returnTo?.focus());
+  input.addEventListener('input', filter);
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dialog.open) dialog.close();
+      else open();
+    }
+  });
+  dialog.addEventListener('keydown', (e) => {
+    // A search field swallows the first Escape to clear itself.
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dialog.close();
+    }
+    if (e.key === 'Enter' && e.target === input) {
+      e.preventDefault();
+      visible()[0]?.click();
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const list = [input, ...visible()];
+    const at = list.indexOf(document.activeElement as HTMLElement);
+    const next = (at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+    list[next]!.focus();
+  });
+  dialog.addEventListener('click', async (e) => {
+    const target = e.target as HTMLElement;
+    // A click on the backdrop lands on the dialog element itself.
+    if (target === dialog || target.closest('#palette-close')) return dialog.close();
+    const action = target.closest<HTMLElement>('[data-action]')?.dataset['action'];
+    if (action === 'theme') {
+      dialog.close();
+      document.getElementById('theme')!.click();
+    } else if (action === 'copy') {
+      try {
+        await navigator.clipboard.writeText(dialog.dataset['url']!);
+        status.textContent = 'Portfolio URL copied';
+      } catch {
+        status.textContent = `Copy failed. The URL is ${dialog.dataset['url']}`;
+      }
+    } else if (target.closest('a')) dialog.close();
+  });
+</script>
+
+<style>
+  #palette-open {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition:
+      border-color var(--t-fast) var(--ease-std),
+      transform var(--t-instant) var(--ease-std);
+  }
+  :global(.js) #palette-open {
+    display: inline-flex;
+  }
+  #palette-open:hover {
+    border-color: var(--text);
+  }
+  #palette-open:active {
+    transform: scale(0.95);
+  }
+  dialog {
+    width: min(36rem, calc(100vw - 2rem));
+    max-height: min(32rem, calc(100vh - 4rem));
+    margin-top: 10vh;
+    padding: 0;
+    border: 1px solid var(--text);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: pop var(--t-std) var(--ease-out);
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+  .head {
+    display: flex;
+    gap: var(--s2);
+    padding: var(--s3);
+    border-bottom: 1px solid var(--border);
+  }
+  input,
+  .head button {
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: 400 1rem var(--sans);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 var(--s3);
+  }
+  .head button {
+    min-width: 56px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: var(--s2);
+    overflow-y: auto;
+    max-width: none;
+  }
+  li > * {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s4);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--s2) var(--s3);
+    border: 0;
+    border-left: 2px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: 400 0.9375rem var(--sans);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  li > *:hover,
+  li > *:focus-visible {
+    background: var(--surface-2);
+    border-left-color: var(--accent);
+  }
+  li .meta {
+    margin: 0;
+    color: var(--text-2);
+  }
+  p {
+    margin: 0;
+    padding: 0 var(--s4);
+  }
+  p:not(:empty) {
+    padding-block: var(--s2);
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+// Startup sequence. Shown only when the head script sets `html.boot`; CSS alone removes it,
+// so a failed script cannot leave it on screen. It never takes pointer events.
+import Monogram from './Monogram.astro';
+---
+
+<div class="boot-screen" aria-hidden="true">
+  <Monogram size={160} />
+  <span class="progress"></span>
+  <span class="meta">Jyothi Prajith</span>
+</div>
+
+<style>
+  /* 650 ms of sequence plus a 150 ms exit: 800 ms in total. */
+  .boot-screen {
+    --hold: 650ms;
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    place-content: center;
+    justify-items: center;
+    gap: var(--s5);
+    background: var(--bg);
+    pointer-events: none;
+  }
+  :global(html.boot) .boot-screen {
+    display: grid;
+    animation: boot-out var(--t-fast) var(--ease-in) var(--hold) forwards;
+  }
+  .boot-screen :global(circle) {
+    animation: dot-on var(--t-fast) var(--ease-out) both;
+    animation-delay: calc(var(--i) * 18ms);
+  }
+  /* Indeterminate: nothing here claims to measure loading. */
+  .progress {
+    width: 160px;
+    height: 2px;
+    overflow: hidden;
+    background: var(--border);
+  }
+  .progress::after {
+    content: '';
+    display: block;
+    width: 40%;
+    height: 100%;
+    background: var(--accent);
+    animation: sweep var(--t-emph) var(--ease-std) both;
+  }
+  @keyframes dot-on {
+    from {
+      opacity: 0.1;
+    }
+  }
+  @keyframes sweep {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
+  @keyframes boot-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @media print {
+    .boot-screen {
+      display: none !important;
+    }
+  }
+</style>
