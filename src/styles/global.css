@@ -1,0 +1,250 @@
+@import '@fontsource/doto/latin-800.css';
+@import '@fontsource/space-grotesk/latin-400.css';
+@import '@fontsource/space-grotesk/latin-600.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 clamp(1rem, 0.95rem + 0.2vw, 1.125rem) / 1.65 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.1;
+  margin: 0 0 var(--s4);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+h1,
+h2,
+.dot {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+h1 {
+  font-size: clamp(2.25rem, 1.4rem + 4vw, 4.5rem);
+}
+h2 {
+  font-size: clamp(1.75rem, 1.3rem + 2vw, 3rem);
+}
+h3 {
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 2rem);
+}
+p,
+ul,
+ol {
+  margin: 0 0 var(--s4);
+  max-width: 68ch;
+}
+ul,
+ol {
+  padding-left: 1.2em;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  color: var(--accent-hover);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--max));
+  margin-inline: auto;
+}
+.meta {
+  font: 400 0.75rem/1.5 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.marker::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: var(--s2);
+}
+.section {
+  padding-block: var(--s7);
+  border-top: 1px solid var(--border);
+}
+.page-head {
+  padding-block: var(--s7) var(--s6);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s4);
+}
+.grid > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: var(--s5);
+}
+.panel > :last-child {
+  margin-bottom: 0;
+}
+.inverse {
+  background: var(--inverse);
+  color: var(--inverse-text);
+  border-color: var(--inverse);
+}
+.inverse .meta {
+  color: inherit;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  padding: 0;
+  list-style: none;
+}
+.tags li {
+  font: 400 0.8125rem var(--mono);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: var(--s1) var(--s3);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: var(--s2) var(--s5);
+  border: 1px solid var(--text);
+  border-radius: 99px;
+  background: transparent;
+  color: inherit;
+  font: 600 0.9375rem var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+.button:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.button.primary {
+  background: var(--text);
+  color: var(--bg);
+}
+.button.primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  align-items: center;
+}
+/* Links that stand alone get a touch-sized hit area. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: 44px;
+}
+.rows {
+  list-style: none;
+  padding: 0;
+  max-width: none;
+}
+.rows > li {
+  display: grid;
+  gap: var(--s2);
+  padding-block: var(--s5);
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .span-4,
+  .span-6 {
+    grid-column: span 4;
+  }
+}
+@media (min-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .span-4 {
+    grid-column: span 4;
+  }
+  .span-6 {
+    grid-column: span 6;
+  }
+  .span-8 {
+    grid-column: span 8;
+  }
+  .rows > li {
+    grid-template-columns: 4fr 8fr;
+    gap: var(--s5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media print {
+  /* Must match the specificity of the dark selectors in tokens.css. */
+  :root:not([data-theme]),
+  :root[data-theme] {
+    --bg: #fff;
+    --surface: #fff;
+    --text: #000;
+    --text-2: #222;
+    --muted: #444;
+    --border: #bbb;
+    --accent: #000;
+  }
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    font-size: 10.5pt;
+  }
+  .page-head,
+  .section,
+  .rows > li {
+    padding-block: 8pt;
+  }
+}
