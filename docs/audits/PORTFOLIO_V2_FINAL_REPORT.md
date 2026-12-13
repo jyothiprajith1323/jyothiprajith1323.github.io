@@ -117,4 +117,13 @@ home, projects, case study, resume and 404 pages, `global.css`, `site.ts`, tests
 
 ## Deployment and profiles
 
-Recorded after deployment, below.
+- Merged as `ed0beb9aedac562effa0fdb7ef80396ac0f15d08` (pull request #2). The deploy run succeeded.
+- Production on 13 December 2026: 11 pages return 200 with no broken images, console errors or
+  overflow at 390px. `/TermExplorer/`, `/Rustbound/` and `/resume.pdf` return 200, and an unknown
+  path returns 404. 19 external links return 200 except LinkedIn, which answers 999 to scripts.
+- Production Lighthouse: home mobile 97, desktop 100; Codex Advisor 100 and 100. Accessibility,
+  best practices and SEO are 100 in all four.
+- GitHub profile README updated with Codex Advisor (`55139a4`). The website field already points
+  at the portfolio.
+- Still manual: pin `codex-advisor` and the portfolio repository; add the website on ORCID (its
+  public record lists none); LinkedIn projects, website and Featured.
