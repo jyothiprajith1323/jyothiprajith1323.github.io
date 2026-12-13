@@ -1,0 +1,120 @@
+---
+title: Codex Advisor
+order: 5
+summary: A local Codex skill and terminal companion that classifies an engineering task, recommends a model and reasoning effort, plans verification and bounds escalation when a fix fails.
+problem: A variable rename and a deadlock need very different amounts of investigation, and that choice is usually made by habit.
+category: AI developer tooling / workflow automation
+language: Bash, Python
+maturity: Released
+version: v0.1.0
+stack: [Python 3.11 standard library, Bash, TOML, Codex CLI]
+features:
+  - Offline task classification with risk signals
+  - Model and reasoning-effort recommendations
+  - Verification check for every plan
+  - Bounded escalation after a repeated failure
+repo: https://github.com/jyothiprajith1323/codex-advisor
+release: https://github.com/jyothiprajith1323/codex-advisor/releases/tag/v0.1.0
+shots:
+  - src: ../../assets/projects/codex-advisor-plan.png
+    alt: Terminal output of codex-advisor plan for a repeated test failure, showing a debugging classification, high risk, high recommended effort, an escalate action, a verification step and execution none.
+    caption: Output of the v0.1.0 terminal companion after a correction failed. Nothing is executed and the model is not changed.
+diagram:
+  - boundary: Input
+    steps: [$advisor or terminal, User and project TOML]
+  - boundary: Offline policy
+    steps: [Classify task and risk, Match confirmed models, Evaluate escalation]
+  - boundary: Output
+    steps: [Recommendation, Verification check]
+  - boundary: Codex session
+    trust: true
+    steps: [You apply it with /model, Optional read-only handoff]
+diagramCaption: The policy reads configuration and the task text, then prints a recommendation. Applying it stays with the user, and a handoff needs explicit authorization. Simplified from docs/architecture.md and policy.py.
+---
+
+## Overview
+
+Codex Advisor helps decide how much investigation a task needs before another model turn is spent on it. It ships as an installable `advisor` skill for Codex and as a `codex-advisor` command that runs the same policy without a conversation.
+
+## Problem
+
+Using the strongest model and highest effort for everything wastes budget. Using too little on a concurrency or security problem wastes turns on guesses.
+
+## Current status
+
+Released. Version 0.1.0 is available under the MIT licence. It is an independent community project and is not affiliated with OpenAI.
+
+## Technical objectives
+
+- Classify a task and its risk offline, from its wording and observed failures.
+- Recommend only models the user has confirmed they can use.
+- State how the result should be verified.
+- Stop escalating at a fixed ceiling.
+
+## Architecture
+
+The skill and the shell launcher share one Python policy. Configuration is layered from built-in defaults, a user TOML file and a project `.codex-advisor.toml`. The terminal program produces a plan and exits, even in automatic mode.
+
+## Important components
+
+- **`config.py`:** validates and layers TOML, and writes user controls atomically.
+- **`policy.py`:** classifies risk, sets an effort floor, matches models and evaluates escalation.
+- **`integration.py`:** detects the Codex CLI and verifies managed installations.
+- **`main.py`:** the terminal commands.
+- **`manage.py`:** staged install, update and removal that preserves unrelated files.
+
+## Engineering decisions
+
+- The model registry ships empty. A global model list cannot show what one account can select, so an unconfirmed fit leaves the current model in place.
+- Capability and effort floors are applied before relative cost. Cost is an ordering number with no price or quota meaning.
+- One evidenced correction is allowed. Only the same failure on the same check prompts a read-only diagnosis, and escalations are capped at two.
+- Conflicting requirements, missing permission or a quota limit stop the process instead of escalating.
+- The original writer keeps write ownership; a consulted specialist stays read-only.
+
+## Recommendations, not model switching
+
+Codex Advisor does not change the active model, start a model turn, read subscription limits or measure savings. You apply a recommendation with Codex's own `/model`, and check usage with `/status` or `/usage`. Automatic mode only marks a read-only handoff as eligible when the session, role configuration and user authorization all allow it.
+
+## Installation
+
+```sh
+git clone https://github.com/jyothiprajith1323/codex-advisor.git
+cd codex-advisor
+bash scripts/install.sh --dry-run
+bash scripts/install.sh
+```
+
+This installs the skill in `~/.agents/skills/advisor`. Persistent guidance in instruction files is opt-in, and `scripts/uninstall.sh` removes what was installed.
+
+## Supported commands
+
+In the Codex composer use `$advisor` followed by an operation; in a terminal use `codex-advisor`.
+
+- `status`, `on`, `off`, `auto`: show or change the advisory mode.
+- `plan <task>`, `explain <task>`: recommend a configuration and show why.
+- `models`, `budget`: show the local registry and the escalation ceiling.
+- `doctor`, `help`: diagnose the installation and list operations.
+- `validate` (terminal): check the configuration.
+
+## Compatibility
+
+Requires Bash, Python 3.11 or newer and Codex CLI 0.177.4 or newer. The project records discovery, prompt activation and removal tests with Codex CLI 0.177.4 on WSL. Linux and macOS run the offline suite in CI. Native Windows is not supported.
+
+## Implementation challenges
+
+Installing into instruction files that the user also edits needs ownership checks, backups and refusal to overwrite changed files. Delegation has to fail closed when the runtime cannot confirm a read-only role.
+
+## Testing and validation
+
+The 21 unit tests for the policy and installer lifecycle passed when run for this page on 13 December 2026, using synthetic Codex and model fixtures. CI also validates the skill, checks ten simulated routing scenarios, lints the shell scripts and scans history for secrets.
+
+## Known limitations
+
+- Classification uses English keyword matching; `--category` overrides it.
+- Model availability is declared by the user and not verified.
+- The companion cannot inspect account access or remaining limits.
+- No measurement of token, cost or quality effects exists.
+
+## Future direction
+
+The release notes list more tested Codex versions and platforms, stronger classification fixtures and an opt-in integration with supported model metadata.

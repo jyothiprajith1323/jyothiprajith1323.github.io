@@ -1,7 +1,9 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Diagram from '../../components/Diagram.astro';
 import Out from '../../components/Out.astro';
+import Shot from '../../components/Shot.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -12,21 +14,26 @@ interface Props {
 }
 const { data } = Astro.props.project;
 const { Content } = await render(Astro.props.project);
+const [leadShot, ...moreShots] = data.shots;
 ---
 
 <Base title={`${data.title} case study`} description={data.summary}>
   <article class="wrap page-head">
     <p class="meta marker">{data.category}</p>
-    <h1>{data.title}</h1>
+    <h1 class="dot">{data.title}</h1>
     <p class="summary">{data.summary}</p>
     <dl class="facts">
+      <div>
+        <dt class="meta">Status</dt>
+        <dd>{[data.maturity, data.version ?? data.statusNote].filter(Boolean).join(', ')}</dd>
+      </div>
       <div>
         <dt class="meta">Language</dt>
         <dd>{data.language}</dd>
       </div>
       <div>
-        <dt class="meta">Status</dt>
-        <dd>{data.status}</dd>
+        <dt class="meta">Technologies</dt>
+        <dd>{data.stack.join(', ')}</dd>
       </div>
     </dl>
     <p class="actions">
@@ -38,19 +45,41 @@ const { Content } = await render(Astro.props.project);
           Documentation
         </Out>
       )}
+      {data.release && (
+        <Out class="button" href={data.release}>
+          Release
+        </Out>
+      )}
     </p>
 
-    <figure class="panel">
-      <ol>
-        {data.flow.map((step) => (
-          <li>{step}</li>
-        ))}
-      </ol>
-      <figcaption class="meta">Illustration. {data.flowCaption}</figcaption>
-    </figure>
+    {leadShot && (
+      <div class="shots">
+        <Shot shot={leadShot} eager />
+        <div class="grid">
+          {moreShots.map((shot) => (
+            <div class="span-6">
+              <Shot shot={shot} sizes="(min-width: 1000px) 590px, 94vw" />
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <Diagram stages={data.diagram} caption={data.diagramCaption} />
 
     <div class="body">
       <Content />
+      <h2>Source and documentation</h2>
+      <ul>
+        <li>
+          <a href={data.repo}>{data.repo.replace('https://', '')}</a>
+        </li>
+        {data.docs && (
+          <li>
+            <a href={data.docs}>{data.docs.replace('https://', '')}</a>
+          </li>
+        )}
+      </ul>
     </div>
     <a class="link" href="/projects/">
       Back to all projects
@@ -72,43 +101,13 @@ const { Content } = await render(Astro.props.project);
   dd {
     margin: 0;
   }
-  figure {
-    margin: var(--s6) 0;
-  }
-  ol {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
+  .shots {
+    display: grid;
     gap: var(--s5);
-    padding: 0;
-    max-width: none;
+    margin-top: var(--s6);
   }
-  li {
-    position: relative;
-    border: 1px solid var(--text);
-    border-radius: 8px;
-    padding: var(--s2) var(--s3);
-    font: 400 0.875rem var(--mono);
-  }
-  li + li::before {
-    content: '→';
-    position: absolute;
-    right: 100%;
-    margin-right: 5px;
-    color: var(--accent);
-  }
-  @media (max-width: 639px) {
-    ol {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-    li + li::before {
-      content: '↓';
-      right: auto;
-      left: var(--s3);
-      bottom: 100%;
-      margin: 0;
-    }
+  .body {
+    overflow-wrap: anywhere;
   }
   .body :global(h2) {
     font: 600 1.25rem/1.3 var(--sans);

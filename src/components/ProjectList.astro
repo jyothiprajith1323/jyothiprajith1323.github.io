@@ -1,33 +1,95 @@
 ---
 import { getCollection } from 'astro:content';
 import Out from './Out.astro';
+import Shot from './Shot.astro';
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const [lead, ...rest] = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const f = lead!.data;
+const num = (i: number) => String(i).padStart(2, '0');
 ---
 
-<ol class="grid projects">
-  {projects.map(({ id, data }, i) => (
-    <li class={`panel ${i === 0 ? 'inverse lead' : 'span-4'}`}>
-      <p class="meta">
-        {String(i + 1).padStart(2, '0')} / {data.category}
+<article class="lead">
+  <div class="grid">
+    <div class="span-6">
+      <span class="index dot" aria-hidden="true">
+        01
+      </span>
+      <p class="meta marker">
+        {f.category} · {f.maturity} {f.version}
       </p>
+      <h3>
+        <a href={`/projects/${lead!.id}/`}>{f.title}</a>
+      </h3>
+      <p class="problem">{f.problem}</p>
+      <p>{f.summary}</p>
+    </div>
+    <div class="span-6">
+      <ul class="features">
+        {f.features.map((x) => (
+          <li>{x}</li>
+        ))}
+      </ul>
+      <ul class="tags" aria-label={`${f.title} technologies`}>
+        {f.stack.map((x) => (
+          <li>{x}</li>
+        ))}
+      </ul>
+      <p class="actions">
+        <a class="button primary" href={`/projects/${lead!.id}/`}>
+          Case study<span class="sr"> of {f.title}</span>
+        </a>
+        <Out href={f.repo}>
+          Source<span class="sr"> for {f.title}</span>
+        </Out>
+        {f.docs && (
+          <Out href={f.docs}>
+            Documentation<span class="sr"> for {f.title}</span>
+          </Out>
+        )}
+        {f.release && (
+          <Out href={f.release}>
+            Release {f.version}
+            <span class="sr"> of {f.title}</span>
+          </Out>
+        )}
+      </p>
+    </div>
+  </div>
+  {f.shots[0] && <Shot shot={f.shots[0]} eager />}
+</article>
+
+<ol class="grid others">
+  {rest.map(({ id, data }, i) => (
+    <li class="span-6">
+      <span class="index dot" aria-hidden="true">
+        {num(i + 2)}
+      </span>
+      <p class="meta">{data.category}</p>
       <h3>
         <a href={`/projects/${id}/`}>{data.title}</a>
       </h3>
-      <p>{data.summary}</p>
-      <p class="meta">
-        {data.language} · {data.status}
+      <p class="meta status">
+        {data.language} · {data.maturity}
+        {data.statusNote && ` · ${data.statusNote}`}
       </p>
+      <p>{data.summary}</p>
+      <ol class="mini" aria-label={`${data.title} stages`}>
+        {data.diagram.map((s) => (
+          <li class:list={{ trust: s.trust }}>{s.boundary}</li>
+        ))}
+      </ol>
       <p class="actions links">
-        <a class="link" href={`/projects/${id}/`} aria-label={`${data.title} case study`}>
-          Case study
+        <a class="link" href={`/projects/${id}/`}>
+          Case study<span class="sr"> of {data.title}</span>
         </a>
         <Out href={data.repo}>
           Source<span class="sr"> for {data.title}</span>
         </Out>
         {data.docs && (
           <Out href={data.docs}>
-            Docs<span class="sr"> for {data.title}</span>
+            Website<span class="sr"> for {data.title}</span>
           </Out>
         )}
       </p>
@@ -36,26 +98,66 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 </ol>
 
 <style>
-  .projects {
-    list-style: none;
-    padding: 0;
-    max-width: none;
+  .lead {
+    border-block: 2px solid var(--text);
+    padding-block: var(--s5) var(--s6);
+    margin-bottom: var(--s7);
   }
-  li {
-    display: flex;
-    flex-direction: column;
+  .lead .grid {
+    row-gap: 0;
+    margin-bottom: var(--s4);
+  }
+  .lead h3 {
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
   }
   h3 a {
     text-decoration: none;
   }
+  .problem {
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+  .features {
+    padding-left: 1.1em;
+  }
+  .others {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+    row-gap: var(--s6);
+  }
+  .others > li {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--text);
+    padding-top: var(--s4);
+    transition: border-color 150ms;
+  }
+  .others > li:hover,
+  .others > li:focus-within {
+    border-top-color: var(--accent);
+  }
+  .status {
+    color: var(--text-2);
+  }
+  .mini {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s2);
+  }
+  .mini li {
+    font: 400 0.75rem var(--mono);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: var(--s1) var(--s2);
+  }
+  .mini li.trust {
+    border: 1px dashed var(--accent);
+  }
   .links {
     margin-top: auto;
     column-gap: var(--s5);
-  }
-  .lead h3 {
-    font: 800 clamp(2rem, 1rem + 5vw, 4rem) / 1 var(--display);
-  }
-  .lead a:hover {
-    color: inherit;
   }
 </style>

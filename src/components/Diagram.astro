@@ -1,0 +1,99 @@
+---
+// Architecture illustration as real text: boxes are boundaries, red marks a trust boundary.
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  stages: CollectionEntry<'projects'>['data']['diagram'];
+  caption: string;
+}
+const { stages, caption } = Astro.props;
+---
+
+<figure>
+  <ol class="stages">
+    {stages.map((stage) => (
+      <li class:list={{ trust: stage.trust }}>
+        <span class="meta">
+          {stage.boundary}
+          {stage.trust && ' · boundary'}
+        </span>
+        <ol>
+          {stage.steps.map((step) => (
+            <li>{step}</li>
+          ))}
+        </ol>
+      </li>
+    ))}
+  </ol>
+  <figcaption>Illustration. {caption}</figcaption>
+</figure>
+
+<style>
+  figure {
+    margin: var(--s6) 0;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+  .stages {
+    display: grid;
+    gap: var(--s5);
+  }
+  .stages > li {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: var(--s3) var(--s4) var(--s4);
+  }
+  .stages > li.trust {
+    border: 1px dashed var(--accent);
+  }
+  .stages > li + li::before {
+    content: '↓';
+    position: absolute;
+    bottom: 100%;
+    left: var(--s4);
+    color: var(--accent);
+    line-height: var(--s5);
+  }
+  .stages ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin-top: var(--s2);
+  }
+  .stages ol li {
+    border: 1px solid var(--text);
+    border-radius: 8px;
+    padding: var(--s2) var(--s3);
+    font: 400 0.875rem var(--mono);
+    background: var(--surface);
+  }
+  figcaption {
+    margin-top: var(--s3);
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    max-width: 68ch;
+  }
+  @media (min-width: 1000px) {
+    .stages {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+    .stages > li + li::before {
+      content: '→';
+      bottom: auto;
+      top: 50%;
+      left: auto;
+      right: 100%;
+      width: var(--s5);
+      text-align: center;
+      transform: translateY(-50%);
+    }
+    .stages ol {
+      flex-direction: column;
+    }
+  }
+</style>

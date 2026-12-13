@@ -21,8 +21,9 @@ Red marks only: current navigation, focus, status dots, the monogram dot, hover.
 
 ## Typography
 
-- **Doto 800** (display): hero name, `h1`, `h2`, large numerals. Never body text. Chosen over
-  DotGothic16 after a side-by-side render: its dots stay visible at large sizes.
+- **Doto 800** (identity): hero name, case-study project name, short `h2` headings, section and
+  project indices, numerals. Long headings and project names in lists stay in Space Grotesk.
+  Chosen over DotGothic16 after a side-by-side render: its dots stay visible at large sizes.
 - **Space Grotesk 400/600**: everything readable.
 - **JetBrains Mono 400**: metadata, dates, labels, diagrams.
 
@@ -36,8 +37,13 @@ and tags. Mix open ruled rows with panels; not every section is a card.
 
 ## Components
 
-Button (outline, or `.primary`), panel (optionally `.inverse`), tag list, ruled rows, flow
-diagram, monogram. Icons: Lucide, 16–20px.
+Button (outline, or `.primary`), tag list, ruled rows, monogram. Icons: Lucide, 16–20px.
+
+- **Flagship** (`ProjectList`): ruled top and bottom, text in two columns, full-width capture.
+- **Secondary projects:** open columns with a top rule and large dot-matrix index, not cards.
+- **Diagram:** text boxes grouped in named boundaries; a red dashed border marks a boundary that
+  separates trust or process. Horizontal from 1000px, vertical below.
+- **Shot:** a capture that links to its full-size file. Below 640px it shows the left part, square.
 
 ## Motion
 

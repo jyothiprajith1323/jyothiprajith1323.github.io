@@ -8,6 +8,7 @@ const routes = [
   '/projects/terminus-os/',
   '/projects/rustbound/',
   '/projects/reconai/',
+  '/projects/codex-advisor/',
   '/about/',
   '/experience/',
   '/resume/',
@@ -144,4 +145,42 @@ test('resume prints dark ink on white, even from a dark system theme', async ({ 
   });
   expect(colors).toEqual(['rgb(0, 0, 0)', 'rgb(255, 255, 255)']);
   await expect(page.locator('header')).toBeHidden();
+});
+
+test('flagship shows a described capture and its release', async ({ page }) => {
+  await page.goto('/projects/');
+  const lead = page.locator('article.lead');
+  await expect(lead.getByRole('link', { name: /Release v1\.1\.0/ })).toHaveAttribute(
+    'href',
+    'https://github.com/jyothiprajith1323/TermExplorer/releases/tag/v1.1.0',
+  );
+  const img = lead.getByRole('img');
+  await expect(img).toHaveAttribute('alt', /TermExplorer/);
+  await expect
+    .poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0))
+    .toBe(true);
+});
+
+test('every image has alternative text and explicit dimensions', async ({ page }) => {
+  for (const route of routes) {
+    await page.goto(route);
+    const bad = await page
+      .locator('img')
+      .evaluateAll((imgs) =>
+        imgs
+          .filter(
+            (i) => !i.hasAttribute('alt') || !i.getAttribute('width') || !i.getAttribute('height'),
+          )
+          .map((i) => i.outerHTML),
+      );
+    expect(bad, route).toEqual([]);
+  }
+});
+
+test('lists every project and serves the resume PDF', async ({ page, request }) => {
+  await page.goto('/projects/');
+  for (const name of ['TermExplorer', 'Terminus-OS', 'Rustbound', 'ReconAI', 'Codex Advisor'])
+    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible();
+  const pdf = await request.get('/resume.pdf');
+  expect(pdf.headers()['content-type']).toContain('pdf');
 });

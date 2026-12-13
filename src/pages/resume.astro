@@ -5,91 +5,98 @@ import Base from '../layouts/Base.astro';
 import { award, certificates, education, experience as x, links, site, skills } from '../data/site';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const listed = projects.filter((p) => p.data.onResume);
 ---
 
 <Base
   title="Resume"
   description="Resume of Jyothi Prajith: summary, technical skills, experience, projects, education and recognition. Printable to PDF."
 >
-  <div class="wrap page-head resume">
-    <p class="no-print">
-      <button class="button" type="button" id="print" hidden>
-        <Printer size={18} aria-hidden="true" />
-        Print or save as PDF
-      </button>
-    </p>
-    <h1>{site.name}</h1>
-    <p class="meta">{site.specialization}</p>
-    <p>
-      {links.map((l) => (
-        <>
-          <a class="link" href={l.href}>
-            {l.href.replace('https://', '').replace(/\/$/, '')}
-          </a>{' '}
-        </>
-      ))}
-    </p>
+  <div class="wrap page-head">
+    <article class="resume">
+      <p class="no-print">
+        <button class="button" type="button" id="print" hidden>
+          <Printer size={18} aria-hidden="true" />
+          Print or save as PDF
+        </button>
+        <a class="button" href="/resume.pdf" download="jyothi-prajith-resume.pdf">
+          Download PDF
+        </a>
+      </p>
+      <h1>{site.name}</h1>
+      <p class="meta">{site.specialization}</p>
+      <p>
+        {links.map((l) => (
+          <>
+            <a class="link" href={l.href}>
+              {l.href.replace('https://', '').replace(/\/$/, '')}
+            </a>{' '}
+          </>
+        ))}
+      </p>
 
-    <h2>Summary</h2>
-    <p>
-      Computer Science undergraduate focused on systems software, Rust, C, Linux and developer
-      tooling, with team experience across backend, AWS, Android and deployment work.
-    </p>
+      <h2>Summary</h2>
+      <p>
+        Computer Science undergraduate focused on systems software, Rust, C, Linux and developer
+        tooling, with team experience across backend, AWS, Android and deployment work.
+      </p>
 
-    <h2>Technical skills</h2>
-    <ul>
-      {skills.map((s) => (
+      <h2>Technical skills</h2>
+      <ul>
+        {skills.map((s) => (
+          <li>
+            <strong>{s.group}:</strong> {s.items.join(', ')}
+          </li>
+        ))}
+      </ul>
+
+      <h2>Experience</h2>
+      <h3>
+        {x.role}, {x.company}
+      </h3>
+      <p class="meta">{x.dates}</p>
+      <ul>
+        {x.contributions.map((c) => (
+          <li>{c}</li>
+        ))}
+      </ul>
+
+      <h2>Selected projects</h2>
+      <ul>
+        {listed.map(({ id, data }) => (
+          <li>
+            <a href={`/projects/${id}/`}>
+              <strong>{data.title}</strong>
+            </a>{' '}
+            ({data.language}; {data.maturity}
+            {data.statusNote && `, ${data.statusNote}`}). {data.summary}
+          </li>
+        ))}
+      </ul>
+
+      <h2>Education</h2>
+      <p>
+        {education.school}
+        <br />
+        {education.degree}, {education.dates}
+        <br />
+        {education.place}
+      </p>
+
+      <h2>Recognition and certifications</h2>
+      <ul>
         <li>
-          <strong>{s.group}:</strong> {s.items.join(', ')}
+          {award.title}. {award.detail}
         </li>
-      ))}
-    </ul>
-
-    <h2>Experience</h2>
-    <h3>
-      {x.role}, {x.company}
-    </h3>
-    <p class="meta">{x.dates}</p>
-    <ul>
-      {x.contributions.map((c) => (
-        <li>{c}</li>
-      ))}
-    </ul>
-
-    <h2>Selected projects</h2>
-    <ul>
-      {projects.map(({ id, data }) => (
         <li>
-          <a href={`/projects/${id}/`}>
-            <strong>{data.title}</strong>
-          </a>{' '}
-          ({data.language}; {data.status}). {data.summary}
+          {certificates
+            .filter((c) => c.issuer === 'HackerRank')
+            .map((c) => c.name)
+            .join(', ')}{' '}
+          (HackerRank)
         </li>
-      ))}
-    </ul>
-
-    <h2>Education</h2>
-    <p>
-      {education.school}
-      <br />
-      {education.degree}, {education.dates}
-      <br />
-      {education.place}
-    </p>
-
-    <h2>Recognition and certifications</h2>
-    <ul>
-      <li>
-        {award.title}. {award.detail}
-      </li>
-      <li>
-        {certificates
-          .filter((c) => c.issuer === 'HackerRank')
-          .map((c) => c.name)
-          .join(', ')}{' '}
-        (HackerRank)
-      </li>
-    </ul>
+      </ul>
+    </article>
   </div>
 </Base>
 
@@ -110,6 +117,24 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     font-size: 1.125rem;
     margin-bottom: var(--s1);
   }
+  .resume {
+    max-width: 880px;
+    margin-inline: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: clamp(1rem, 5vw, 3.5rem);
+  }
+  h1 {
+    margin-bottom: var(--s2);
+  }
+  @media print {
+    .resume {
+      max-width: none;
+      border: 0;
+      padding: 0;
+    }
+  }
   .resume :global(p),
   .resume :global(ul) {
     max-width: 80ch;
@@ -118,13 +143,27 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     margin-right: var(--s4);
   }
   @media print {
+    .resume {
+      font-size: 9.5pt;
+      line-height: 1.35;
+    }
+    .resume :global(p),
+    .resume :global(ul) {
+      max-width: none;
+      margin-block: 3pt;
+    }
     h2 {
-      margin-top: 10pt;
-      padding-top: 6pt;
-      margin-bottom: 4pt;
+      font-size: 11pt;
+      margin-top: 7pt;
+      padding-top: 4pt;
+      margin-bottom: 3pt;
+    }
+    h3 {
+      font-size: 10pt;
+      margin: 0;
     }
     h1 {
-      font-size: 24pt;
+      font-size: 20pt;
       margin: 0;
     }
     .link {
