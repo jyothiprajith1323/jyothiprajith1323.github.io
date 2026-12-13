@@ -1,7 +1,7 @@
 ---
 title: Codex Advisor
 order: 5
-summary: A local Codex skill and terminal companion that classifies an engineering task, recommends a model and reasoning effort, plans verification and bounds escalation when a fix fails.
+summary: A Codex skill and terminal companion with a local routing policy that matches declared model capabilities to a task, recommends reasoning effort, plans verification and bounds escalation.
 problem: A variable rename and a deadlock need very different amounts of investigation, and that choice is usually made by habit.
 category: AI developer tooling / workflow automation
 language: Bash, Python
@@ -67,7 +67,7 @@ The skill and the shell launcher share one Python policy. Configuration is layer
 
 - The model registry ships empty. A global model list cannot show what one account can select, so an unconfirmed fit leaves the current model in place.
 - Capability and effort floors are applied before relative cost. Cost is an ordering number with no price or quota meaning.
-- One evidenced correction is allowed. Only the same failure on the same check prompts a read-only diagnosis, and escalations are capped at two.
+- For failing tests, compiler errors and unmet acceptance checks, one evidenced correction comes first, and only the same failure on the same check prompts a read-only diagnosis. New architecture or security evidence can prompt one immediately. Escalations are capped at two.
 - Conflicting requirements, missing permission or a quota limit stop the process instead of escalating.
 - The original writer keeps write ownership; a consulted specialist stays read-only.
 
