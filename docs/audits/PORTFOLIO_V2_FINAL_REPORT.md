@@ -35,6 +35,12 @@ screens down on phones because of the decorative monogram.
 - Case studies follow one structure. Undo depth and preview cache behaviour come from source.
 - Flagship links to the v1.1.0 release.
 
+### Codex Advisor
+
+- Added as the fifth project with a case study and a capture of its v0.1.0 command output.
+- Resume lists TermExplorer, Rustbound and Codex Advisor, with a one-page PDF generated from the
+  page.
+
 ### Accessibility
 
 - Captures have descriptive alternative text and captions; a test requires `alt` and dimensions
@@ -44,11 +50,11 @@ screens down on phones because of the decorative monogram.
 
 ### Tests
 
-- Format, lint, type check and build pass. 126 Playwright tests pass in Chromium, Firefox and
+- Format, lint, type check and build pass. 138 Playwright tests pass in Chromium, Firefox and
   WebKit. On this loaded machine, some runs had 30 s timeouts in Firefox and WebKit that passed
   with fewer workers.
-- Resume prints to two A4 pages.
-- No horizontal overflow on 11 routes at 14 widths from 320px to 2560px.
+- Resume prints to one A4 page.
+- No horizontal overflow on 12 routes at 14 widths from 320px to 2560px.
 - TermExplorer heading starts at 935px on a 390×844 phone and 973px on 1440×900, one short
   scroll. Its release link is visible without scrolling.
 
@@ -83,7 +89,6 @@ scored 100. INP was not measured.
 
 - **Terminus-OS capture:** there is no code to run.
 - **ReconAI capture:** its interface would only display placeholder results.
-- **Resume PDF download:** no approved public PDF exists; printing is available.
 - **ForgeCode, CodeAtlas:** not found. `systems-playground`, `rust-learning` and
   `isl-sign-translator` are not listed: scaffolding, exercises, and outside the specialization.
 - **Theme and section transitions:** left out to avoid flashes and delays.

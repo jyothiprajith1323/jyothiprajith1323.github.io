@@ -8,6 +8,7 @@ const routes = [
   '/projects/terminus-os/',
   '/projects/rustbound/',
   '/projects/reconai/',
+  '/projects/codex-advisor/',
   '/about/',
   '/experience/',
   '/resume/',
@@ -174,4 +175,12 @@ test('every image has alternative text and explicit dimensions', async ({ page }
       );
     expect(bad, route).toEqual([]);
   }
+});
+
+test('lists every project and serves the resume PDF', async ({ page, request }) => {
+  await page.goto('/projects/');
+  for (const name of ['TermExplorer', 'Terminus-OS', 'Rustbound', 'ReconAI', 'Codex Advisor'])
+    await expect(page.getByRole('heading', { level: 3, name })).toBeVisible();
+  const pdf = await request.get('/resume.pdf');
+  expect(pdf.headers()['content-type']).toContain('pdf');
 });

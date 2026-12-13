@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "resume": "node scripts/make-resume.mjs",
     "test": "playwright test",
     "assets": "node scripts/make-assets.mjs",
     "ci": "npm run format:check && npm run lint && npm run check && npm run build && npm test"

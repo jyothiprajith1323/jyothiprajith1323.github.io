@@ -8,6 +8,8 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       order: z.number(),
+      // Listed on the one-page resume.
+      onResume: z.boolean().default(true),
       summary: z.string(),
       problem: z.string(),
       category: z.string(),

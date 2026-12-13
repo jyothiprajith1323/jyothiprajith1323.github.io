@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import { award, certificates, education, experience as x, links, site, skills } from '../data/site';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const listed = projects.filter((p) => p.data.onResume);
 ---
 
 <Base
@@ -18,6 +19,9 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
           <Printer size={18} aria-hidden="true" />
           Print or save as PDF
         </button>
+        <a class="button" href="/resume.pdf" download="jyothi-prajith-resume.pdf">
+          Download PDF
+        </a>
       </p>
       <h1>{site.name}</h1>
       <p class="meta">{site.specialization}</p>
@@ -59,7 +63,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 
       <h2>Selected projects</h2>
       <ul>
-        {projects.map(({ id, data }) => (
+        {listed.map(({ id, data }) => (
           <li>
             <a href={`/projects/${id}/`}>
               <strong>{data.title}</strong>
@@ -139,13 +143,27 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     margin-right: var(--s4);
   }
   @media print {
+    .resume {
+      font-size: 9.5pt;
+      line-height: 1.35;
+    }
+    .resume :global(p),
+    .resume :global(ul) {
+      max-width: none;
+      margin-block: 3pt;
+    }
     h2 {
-      margin-top: 10pt;
-      padding-top: 6pt;
-      margin-bottom: 4pt;
+      font-size: 11pt;
+      margin-top: 7pt;
+      padding-top: 4pt;
+      margin-bottom: 3pt;
+    }
+    h3 {
+      font-size: 10pt;
+      margin: 0;
     }
     h1 {
-      font-size: 24pt;
+      font-size: 20pt;
       margin: 0;
     }
     .link {
