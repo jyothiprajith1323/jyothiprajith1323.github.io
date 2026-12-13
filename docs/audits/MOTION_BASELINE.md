@@ -17,12 +17,12 @@ JavaScript per page: 2 inline scripts, 1,010 bytes (586 bytes gzipped).
 
 Lighthouse on production, median of three runs:
 
-| Page | Perf | A11y | Best practices | SEO | LCP | CLS | TBT |
-|---|---|---|---|---|---|---|---|
-| Home, mobile | 100 | 100 | 100 | 100 | 902 ms | 0.012 | 9 ms |
-| Home, desktop | 100 | 100 | 100 | 100 | 251 ms | 0 | 0 ms |
-| Projects, mobile | 100 | 100 | 100 | 100 | 908 ms | 0 | 1 ms |
-| Projects, desktop | 100 | 100 | 100 | 100 | 363 ms | 0 | 0 ms |
+| Page              | Perf | A11y | Best practices | SEO | LCP    | CLS   | TBT  |
+| ----------------- | ---- | ---- | -------------- | --- | ------ | ----- | ---- |
+| Home, mobile      | 100  | 100  | 100            | 100 | 902 ms | 0.012 | 9 ms |
+| Home, desktop     | 100  | 100  | 100            | 100 | 251 ms | 0     | 0 ms |
+| Projects, mobile  | 100  | 100  | 100            | 100 | 908 ms | 0     | 1 ms |
+| Projects, desktop | 100  | 100  | 100            | 100 | 363 ms | 0     | 0 ms |
 
 Flagship heading top: 935 px at 390×844, 973 px at 1440×900. Must not get worse.
 

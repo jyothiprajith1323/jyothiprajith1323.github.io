@@ -42,3 +42,33 @@ test('back to top returns to the start of the page', async ({ page }) => {
   await page.getByRole('link', { name: 'Back to top' }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
+
+test('command menu opens by keyboard, filters, navigates and restores focus', async ({ page }) => {
+  await page.goto('/about/');
+  const open = page.getByRole('button', { name: 'Open command menu' });
+  await open.focus();
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog', { name: 'Command menu' });
+  await expect(dialog).toBeVisible();
+  await expect(page.getByLabel('Filter commands')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+  await open.click();
+  await page.keyboard.type('codex');
+  await expect(page.getByRole('status').filter({ hasText: '1 result' })).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await expect(dialog.getByRole('link', { name: /Codex Advisor/ })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/codex-advisor/);
+});
+
+test('command menu switches theme and keeps it across pages', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/about/');
+  await page.keyboard.press('Control+k');
+  await page.getByRole('button', { name: /Switch color theme/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.goto('/experience/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});

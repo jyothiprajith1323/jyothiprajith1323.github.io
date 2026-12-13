@@ -240,6 +240,26 @@ a:focus-visible > svg {
     transform: translateY(6px);
   }
 }
+/* Theme switch: one snapshot of the whole page, revealed from the button. */
+.theme-reveal header,
+.theme-reveal header *,
+.theme-reveal #nav a::after {
+  view-transition-name: none !important;
+}
+.theme-reveal::view-transition-old(root) {
+  animation: none;
+}
+.theme-reveal::view-transition-new(root) {
+  animation: reveal var(--t-reveal) var(--ease-std) both;
+}
+@keyframes reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--reveal-x) var(--reveal-y));
+  }
+}
 .rows {
   list-style: none;
   padding: 0;

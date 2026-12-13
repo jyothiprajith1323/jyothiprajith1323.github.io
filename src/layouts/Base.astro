@@ -4,6 +4,7 @@ import textFont from '@fontsource/space-grotesk/files/space-grotesk-latin-400-no
 import { ArrowUp, Menu, Moon, Sun, X } from '@lucide/astro';
 import Monogram from '../components/Monogram.astro';
 import Out from '../components/Out.astro';
+import Palette from '../components/Palette.astro';
 import { links, nav, site } from '../data/site';
 import { getArticles } from '../lib/journal';
 
@@ -111,6 +112,7 @@ const jsonLd = {
             ))}
           </ul>
         </nav>
+        <Palette />
         <button id="theme" type="button" aria-label="Switch color theme">
           <Moon class="moon" size={20} aria-hidden="true" />
           <Sun class="sun" size={20} aria-hidden="true" />
@@ -148,13 +150,25 @@ const jsonLd = {
         theme.setAttribute('aria-label', `Switch to ${isDark() ? 'light' : 'dark'} theme`);
       theme.addEventListener('click', () => {
         const next = isDark() ? 'light' : 'dark';
-        root.dataset['theme'] = next;
-        try {
-          localStorage.setItem('theme', next);
-        } catch {
-          /* preference lasts for this page only */
-        }
-        label();
+        const apply = () => {
+          root.dataset['theme'] = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch {
+            /* preference lasts for this page only */
+          }
+          label();
+        };
+        if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches)
+          return apply();
+        // The new theme is revealed in a circle from the button.
+        const box = theme.getBoundingClientRect();
+        root.style.setProperty('--reveal-x', `${box.x + box.width / 2}px`);
+        root.style.setProperty('--reveal-y', `${box.y + box.height / 2}px`);
+        root.classList.add('theme-reveal');
+        void document
+          .startViewTransition(apply)
+          .finished.finally(() => root.classList.remove('theme-reveal'));
       });
       system.addEventListener('change', label);
       label();
