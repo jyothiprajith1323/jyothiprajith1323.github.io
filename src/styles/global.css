@@ -153,8 +153,17 @@ code {
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 150ms,
-    color 150ms;
+    background-color var(--t-fast) var(--ease-std),
+    border-color var(--t-fast) var(--ease-std),
+    color var(--t-fast) var(--ease-std),
+    transform var(--t-instant) var(--ease-std);
+}
+.button:active {
+  transform: translateY(1px) scale(0.98);
+}
+.button:disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 .button:hover {
   background: var(--surface-2);
@@ -181,6 +190,55 @@ code {
   align-items: center;
   gap: var(--s1);
   min-height: 44px;
+}
+a {
+  text-underline-offset: 0.2em;
+  transition:
+    text-underline-offset var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-std);
+}
+a:not(.button):hover {
+  text-underline-offset: 0.35em;
+}
+/* External and directional arrows nudge the way they point. */
+a svg {
+  transition: transform var(--t-std) var(--ease-spring);
+}
+a:hover > svg,
+a:focus-visible > svg {
+  transform: translate(2px, -2px);
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Page transitions. Off entirely under reduced motion and in browsers without support. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-old(root) {
+  animation: vt-out var(--t-fast) var(--ease-in) both;
+}
+::view-transition-new(root) {
+  animation: vt-in var(--t-std) var(--ease-out) both;
+}
+::view-transition-group(*) {
+  animation-duration: var(--t-std);
+  animation-timing-function: var(--ease-emph);
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 .rows {
   list-style: none;

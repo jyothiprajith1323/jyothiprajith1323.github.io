@@ -20,7 +20,13 @@ const num = (i: number) => String(i).padStart(2, '0');
         {f.category} · {f.maturity} {f.version}
       </p>
       <h3>
-        <a href={`/projects/${lead!.id}/`}>{f.title}</a>
+        <a
+          class="title"
+          href={`/projects/${lead!.id}/`}
+          style={`view-transition-name: title-${lead!.id}`}
+        >
+          {f.title}
+        </a>
       </h3>
       <p class="problem">{f.problem}</p>
       <p>{f.summary}</p>
@@ -57,7 +63,7 @@ const num = (i: number) => String(i).padStart(2, '0');
       </p>
     </div>
   </div>
-  {f.shots[0] && <Shot shot={f.shots[0]} eager />}
+  {f.shots[0] && <Shot shot={f.shots[0]} name={`shot-${lead!.id}`} eager />}
 </article>
 
 <ol class="grid others">
@@ -68,7 +74,9 @@ const num = (i: number) => String(i).padStart(2, '0');
       </span>
       <p class="meta">{data.category}</p>
       <h3>
-        <a href={`/projects/${id}/`}>{data.title}</a>
+        <a class="title" href={`/projects/${id}/`} style={`view-transition-name: title-${id}`}>
+          {data.title}
+        </a>
       </h3>
       <p class="meta status">
         {data.language} · {data.maturity}
@@ -113,6 +121,10 @@ const num = (i: number) => String(i).padStart(2, '0');
   h3 a {
     text-decoration: none;
   }
+  /* A shared element needs its own box, no wider than its text. */
+  .title {
+    display: inline-block;
+  }
   .problem {
     font-size: 1.25rem;
     line-height: 1.4;
@@ -131,11 +143,28 @@ const num = (i: number) => String(i).padStart(2, '0');
     flex-direction: column;
     border-top: 1px solid var(--text);
     padding-top: var(--s4);
-    transition: border-color 150ms;
+    position: relative;
   }
-  .others > li:hover,
-  .others > li:focus-within {
-    border-top-color: var(--accent);
+  .others > li::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--t-std) var(--ease-out);
+  }
+  .others > li:hover::before,
+  .others > li:focus-within::before {
+    transform: scaleX(1);
+  }
+  .index {
+    display: inline-block;
+    transition: transform var(--t-std) var(--ease-spring);
+  }
+  .others > li:hover .index {
+    transform: translateX(4px);
   }
   .status {
     color: var(--text-2);

@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import textFont from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url';
-import { Menu, Moon, Sun, X } from '@lucide/astro';
+import { ArrowUp, Menu, Moon, Sun, X } from '@lucide/astro';
 import Monogram from '../components/Monogram.astro';
 import Out from '../components/Out.astro';
 import { links, nav, site } from '../data/site';
@@ -77,7 +77,7 @@ const jsonLd = {
       }
     </script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip" href="#main">
       Skip to content
     </a>
@@ -122,6 +122,10 @@ const jsonLd = {
     </main>
     <footer>
       <div class="wrap foot">
+        <a class="link top" href="#top">
+          Back to top
+          <ArrowUp size={16} aria-hidden="true" />
+        </a>
         <p class="meta">
           {site.name} · {site.specialization}
         </p>
@@ -193,6 +197,7 @@ const jsonLd = {
   }
   header {
     border-bottom: 1px solid var(--border);
+    view-transition-name: site-header;
   }
   .bar {
     display: flex;
@@ -222,10 +227,26 @@ const jsonLd = {
     min-height: 44px;
     text-decoration: none;
     font-size: 0.9375rem;
-    border-bottom: 2px solid transparent;
+    position: relative;
   }
-  #nav a[aria-current] {
-    border-bottom-color: var(--accent);
+  #nav a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--text);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--t-std) var(--ease-out);
+  }
+  #nav a:hover::after {
+    transform: scaleX(1);
+  }
+  /* Named, so the marker travels to the new page's link. */
+  #nav a[aria-current]::after {
+    background: var(--accent);
+    transform: scaleX(1);
+    view-transition-name: nav-mark;
   }
   #menu,
   #theme {
@@ -242,6 +263,17 @@ const jsonLd = {
     color: var(--text);
     font: 400 0.875rem var(--sans);
     cursor: pointer;
+    transition:
+      border-color var(--t-fast) var(--ease-std),
+      transform var(--t-instant) var(--ease-std);
+  }
+  #menu:hover,
+  #theme:hover {
+    border-color: var(--text);
+  }
+  #menu:active,
+  #theme:active {
+    transform: scale(0.95);
   }
   .js #theme {
     display: inline-flex;
@@ -272,6 +304,20 @@ const jsonLd = {
     #nav {
       order: 3;
       width: 100%;
+      transition:
+        opacity var(--t-std) var(--ease-out),
+        translate var(--t-std) var(--ease-out),
+        display var(--t-std) allow-discrete;
+    }
+    .js #menu[aria-expanded='false'] ~ #nav {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+    @starting-style {
+      .js #menu[aria-expanded='true'] ~ #nav {
+        opacity: 0;
+        translate: 0 -6px;
+      }
     }
     .js #menu {
       display: inline-flex;
@@ -304,5 +350,17 @@ const jsonLd = {
   }
   .foot p {
     margin: 0;
+  }
+  .top {
+    order: 3;
+  }
+  .top:hover > svg,
+  .top:focus-visible > svg {
+    transform: translateY(-3px);
+  }
+  @media print {
+    .top {
+      display: none;
+    }
   }
 </style>

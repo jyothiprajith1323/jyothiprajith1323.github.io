@@ -6,6 +6,12 @@ import Base from '../layouts/Base.astro';
   <div class="wrap page-head">
     <p class="meta marker">Error</p>
     <h1 class="dot">404</h1>
+    <svg class="circuit" viewBox="0 0 320 48" aria-hidden="true" focusable="false">
+      <path d="M0 24H60L76 8H128"></path>
+      <path d="M320 24H260L244 40H196"></path>
+      <circle cx="132" cy="8" r="4"></circle>
+      <circle class="open" cx="192" cy="40" r="4"></circle>
+    </svg>
     <p>That page does not exist. It may have moved, or the address has a typo.</p>
     <p class="actions">
       <a class="button primary" href="/">
@@ -17,3 +23,28 @@ import Base from '../layouts/Base.astro';
     </p>
   </div>
 </Base>
+
+<style>
+  .circuit {
+    display: block;
+    width: min(100%, 480px);
+    height: auto;
+    margin-bottom: var(--s5);
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.5;
+  }
+  .circuit .open {
+    stroke: var(--accent);
+  }
+  /* The two ends draw toward each other and stop short: the break is the message. */
+  .circuit path {
+    stroke-dasharray: 160;
+    animation: draw var(--t-emph) var(--ease-emph) both;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 160;
+    }
+  }
+</style>
