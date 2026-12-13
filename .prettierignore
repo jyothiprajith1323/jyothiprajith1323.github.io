@@ -1,0 +1,7 @@
+dist/
+.astro/
+package-lock.json
+public/fonts/
+test-results/
+playwright-report/
+.serena/
