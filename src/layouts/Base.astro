@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import textFont from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url';
 import { Menu, Moon, Sun, X } from '@lucide/astro';
 import Monogram from '../components/Monogram.astro';
 import Out from '../components/Out.astro';
@@ -39,6 +40,8 @@ const jsonLd = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <!-- Preloaded so body text does not reflow when it arrives. Doto is already inlined. -->
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
