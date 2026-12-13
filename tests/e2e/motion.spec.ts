@@ -72,3 +72,38 @@ test('command menu switches theme and keeps it across pages', async ({ page }) =
   await page.goto('/experience/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
+
+test('startup sequence plays once per session, never blocks and always ends', async ({ page }) => {
+  await page.goto('/');
+  const screen = page.locator('.boot-screen');
+  await expect(page.locator('html')).toHaveClass(/boot/);
+  await page.getByRole('link', { name: 'Explore my work' }).click({ timeout: 5000 });
+  await expect(page).toHaveURL(/projects/);
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveClass(/boot/);
+  await expect(screen).toBeHidden();
+});
+
+test('startup sequence removes itself', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.boot-screen')).toBeHidden({ timeout: 4000 });
+});
+
+test('reduced motion skips startup and pointer effects', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveClass(/boot/);
+  await page.locator('.art').hover();
+  await expect(page.locator('.art circle.hot')).toHaveCount(0);
+});
+
+test('the hero mark answers the pointer and settles when it leaves', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.locator('.boot-screen')).toBeHidden({ timeout: 4000 });
+  await page.locator('.art svg').first().hover();
+  await expect(page.locator('.art circle.hot')).toHaveCount(1);
+  await page.mouse.move(5, 5);
+  await expect(page.locator('.art circle.hot')).toHaveCount(0);
+});

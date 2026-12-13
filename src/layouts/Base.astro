@@ -70,6 +70,19 @@ const jsonLd = {
     <script is:inline>
       // Runs before first paint so a saved theme never flashes.
       document.documentElement.classList.add('js');
+      // Startup sequence: homepage, once per session, never under reduced motion.
+      try {
+        if (
+          location.pathname === '/' &&
+          !sessionStorage.getItem('booted') &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          sessionStorage.setItem('booted', '1');
+          document.documentElement.classList.add('boot');
+        }
+      } catch {
+        /* no storage: skip the sequence */
+      }
       try {
         const t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;

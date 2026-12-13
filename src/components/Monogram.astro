@@ -6,17 +6,26 @@ interface Props {
 }
 const { size = 32, field = false } = Astro.props;
 const rows = ['..#.###.', '..#.#..#', '..#.#..#', '..#.###.', '#.#.#...', '###.#..r'];
+let lit = 0;
+// `i` orders the lit dots for the startup sequence.
 const cells = rows.flatMap((row, y) =>
-  [...row].map((c, x) => ({ c, x: x * 10 + 5, y: y * 10 + 5 })),
+  [...row].map((c, x) => ({ c, x: x * 10 + 5, y: y * 10 + 5, i: c === '.' ? 0 : lit++ })),
 );
 ---
 
 <svg viewBox="0 0 80 60" width={size} height={(size * 3) / 4} aria-hidden="true" focusable="false">
-  {cells.map(({ c, x, y }) =>
+  {cells.map(({ c, x, y, i }) =>
     c === '.' ? (
-      field && <circle cx={x} cy={y} r="1" fill="var(--border)" />
+      field && <circle class="field" cx={x} cy={y} r="1" fill="var(--border)" />
     ) : (
-      <circle cx={x} cy={y} r="4" fill={c === 'r' ? 'var(--accent)' : 'currentColor'} />
+      <circle
+        class="lit"
+        style={`--i:${i}`}
+        cx={x}
+        cy={y}
+        r="4"
+        fill={c === 'r' ? 'var(--accent)' : 'currentColor'}
+      />
     ),
   )}
 </svg>
