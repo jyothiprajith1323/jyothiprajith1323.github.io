@@ -12,6 +12,7 @@ Decisions:
   showed source text instead of a page.
 - **No UI framework or animation library.** Nothing on the site needs one.
 - **No unit test runner.** There is no standalone logic; Playwright covers behaviour in the browser.
-- **Diagrams instead of screenshots.** Flows are labelled as illustrations. The TermExplorer text
-  renders in its repository show unrelated workspace names, so they were not used.
+- **Captures where the software can be run; diagrams otherwise.** Images live in
+  `src/assets/projects/` and go through `astro:assets` (WebP, `srcset`, fixed dimensions). Diagrams
+  are HTML, so they reflow, follow the theme and can be read aloud.
 - **Resume is HTML with print styles.** No approved public PDF exists.

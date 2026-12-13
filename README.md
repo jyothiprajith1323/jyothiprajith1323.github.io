@@ -29,6 +29,8 @@ npm run ci       # format, lint, type check, build, tests
 
 - **Add a project:** create `src/content/projects/<slug>.md`. Fill the frontmatter (the build fails
   if a field is missing), write the case study sections, then run `npm run ci`.
+  Put real captures in `src/assets/projects/` and list them under `shots` with `src`, `alt` and
+  `caption`. Never use a mockup as a capture. Describe the architecture under `diagram`.
 - **Change profile facts:** edit `src/data/site.ts`.
 - Record where each new claim comes from in [docs/CONTENT_VERIFICATION.md](docs/CONTENT_VERIFICATION.md).
 
