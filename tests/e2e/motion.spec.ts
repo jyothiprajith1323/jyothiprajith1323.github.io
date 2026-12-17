@@ -21,9 +21,9 @@ test('navigation uses a view transition with unique names, and history still wor
       .filter((n) => n && n !== 'none'),
   );
   expect(new Set(names).size).toBe(names.length);
-  await page.getByRole('link', { name: 'Codex Advisor', exact: true }).click();
+  await page.getByRole('link', { name: 'Zolqari (formerly Codex Advisor)', exact: true }).click();
   await expect(page).toHaveURL(/codex-advisor/);
-  await expect(page.locator('h1')).toContainText('Codex Advisor');
+  await expect(page.locator('h1')).toContainText('Zolqari');
   // Only Chromium is asserted: whether the others animate has not been verified.
   if (browserName === 'chromium')
     await expect(page.locator('html')).toHaveAttribute('data-vt', 'true');
