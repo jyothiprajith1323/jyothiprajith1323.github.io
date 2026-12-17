@@ -7,15 +7,11 @@ const [lead, ...rest] = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 const f = lead!.data;
-const num = (i: number) => String(i).padStart(2, '0');
 ---
 
 <article class="lead">
   <div class="grid">
     <div class="span-6">
-      <span class="index dot" aria-hidden="true">
-        01
-      </span>
       <p class="meta marker">
         {f.category} · {f.maturity} {f.version}
       </p>
@@ -67,12 +63,9 @@ const num = (i: number) => String(i).padStart(2, '0');
 </article>
 
 <ol class="grid others">
-  {rest.map(({ id, data }, i) => (
+  {rest.map(({ id, data }) => (
     <li class="span-6">
-      <span class="index dot" aria-hidden="true">
-        {num(i + 2)}
-      </span>
-      <p class="meta">{data.category}</p>
+      <p class="meta marker">{data.category}</p>
       <h3>
         <a class="title" href={`/projects/${id}/`} style={`view-transition-name: title-${id}`}>
           {data.title}
@@ -107,9 +100,11 @@ const num = (i: number) => String(i).padStart(2, '0');
 
 <style>
   .lead {
-    border-block: 2px solid var(--text);
-    padding-block: var(--s5) var(--s6);
-    margin-bottom: var(--s7);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: var(--s5);
+    margin-bottom: var(--s5);
   }
   .lead .grid {
     row-gap: 0;
@@ -121,72 +116,93 @@ const num = (i: number) => String(i).padStart(2, '0');
   h3 a {
     text-decoration: none;
   }
-  /* A shared element needs its own box, no wider than its text. */
   .title {
     display: inline-block;
   }
   .problem {
     font-size: 1.25rem;
     line-height: 1.4;
+    color: var(--text-2);
   }
   .features {
     padding-left: 1.1em;
+  }
+  .features li::marker {
+    color: var(--accent);
   }
   .others {
     list-style: none;
     padding: 0;
     max-width: none;
-    row-gap: var(--s6);
+    gap: var(--s4);
   }
   .others > li {
     display: flex;
     flex-direction: column;
-    border-top: 1px solid var(--text);
-    padding-top: var(--s4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: var(--s5);
     position: relative;
+    transition: border-color var(--t-fast) var(--ease-std);
   }
   .others > li::before {
     content: '';
     position: absolute;
-    inset: -1px 0 auto;
+    inset: -1px var(--s5) auto;
     height: 2px;
     background: var(--accent);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform var(--t-std) var(--ease-out);
   }
+  .others > li:hover,
+  .others > li:focus-within {
+    border-color: var(--text);
+  }
   .others > li:hover::before,
   .others > li:focus-within::before {
     transform: scaleX(1);
-  }
-  .index {
-    display: inline-block;
-    transition: transform var(--t-std) var(--ease-spring);
-  }
-  .others > li:hover .index {
-    transform: translateX(4px);
   }
   .status {
     color: var(--text-2);
   }
   .mini {
     list-style: none;
-    padding: 0;
+    padding: var(--s3);
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s1) var(--s2);
+    gap: var(--s2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
   }
   .mini li {
-    font: 400 0.75rem var(--mono);
+    font: 400 0.75rem / 1.5 var(--mono);
     border: 1px solid var(--border);
     border-radius: 6px;
-    padding: var(--s1) var(--s2);
+    padding: var(--s2);
+    background: var(--surface);
+    transition: border-color var(--t-fast) var(--ease-std);
   }
   .mini li.trust {
     border: 1px dashed var(--accent);
   }
+  .others > li:hover .mini li,
+  .others > li:focus-within .mini li {
+    border-color: var(--text-2);
+  }
+  .others > li:hover .mini li.trust,
+  .others > li:focus-within .mini li.trust {
+    border-color: var(--accent);
+  }
   .links {
     margin-top: auto;
-    column-gap: var(--s5);
+    column-gap: var(--s4);
+  }
+  @media (min-width: 1000px) {
+    .lead {
+      padding: var(--s6);
+    }
   }
 </style>
