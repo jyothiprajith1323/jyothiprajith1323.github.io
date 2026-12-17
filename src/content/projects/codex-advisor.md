@@ -1,5 +1,5 @@
 ---
-title: Codex Advisor
+title: Zolqari (formerly Codex Advisor)
 order: 5
 summary: A Codex skill and terminal companion with a local routing policy that matches declared model capabilities to a task, recommends reasoning effort, plans verification and bounds escalation.
 problem: A variable rename and a deadlock need very different amounts of investigation, and that choice is usually made by habit.
@@ -13,8 +13,9 @@ features:
   - Model and reasoning-effort recommendations
   - Verification check for every plan
   - Bounded escalation after a repeated failure
-repo: https://github.com/jyothiprajith1323/codex-advisor
-release: https://github.com/jyothiprajith1323/codex-advisor/releases/tag/v0.1.0
+repo: https://github.com/jyothiprajith1323/zolqari
+docs: https://zolqari.pages.dev/
+release: https://github.com/jyothiprajith1323/zolqari/releases/tag/v0.1.0
 shots:
   - src: ../../assets/projects/codex-advisor-plan.png
     alt: Terminal output of codex-advisor plan for a repeated test failure, showing a debugging classification, high risk, high recommended effort, an escalate action, a verification step and execution none.
@@ -34,7 +35,7 @@ diagramCaption: The policy reads configuration and the task text, then prints a 
 
 ## Overview
 
-Codex Advisor helps decide how much investigation a task needs before another model turn is spent on it. It ships as an installable `advisor` skill for Codex and as a `codex-advisor` command that runs the same policy without a conversation.
+Zolqari (formerly Codex Advisor) helps decide how much investigation a task needs before another model turn is spent on it. It ships as an installable `advisor` skill for Codex and as a `codex-advisor` command that runs the same policy without a conversation.
 
 ## Problem
 
@@ -42,7 +43,7 @@ Using the strongest model and highest effort for everything wastes budget. Using
 
 ## Current status
 
-Released. Version 0.1.0 is available under the MIT licence. It is an independent community project and is not affiliated with OpenAI.
+Released. Version 0.1.0 was published under the Codex Advisor name and is available under the MIT licence. The current project is Zolqari. It is an independent community project and is not affiliated with OpenAI.
 
 ## Technical objectives
 
@@ -78,8 +79,8 @@ Codex Advisor does not change the active model, start a model turn, read subscri
 ## Installation
 
 ```sh
-git clone https://github.com/jyothiprajith1323/codex-advisor.git
-cd codex-advisor
+git clone --branch v0.1.0 https://github.com/jyothiprajith1323/zolqari.git
+cd zolqari
 bash scripts/install.sh --dry-run
 bash scripts/install.sh
 ```

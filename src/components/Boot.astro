@@ -5,9 +5,11 @@ import Monogram from './Monogram.astro';
 ---
 
 <div class="boot-screen" aria-hidden="true">
-  <Monogram size={160} />
+  <div class="boot-mark">
+    <Monogram size={124} />
+  </div>
+  <span class="dot boot-title">PRAJITH</span>
   <span class="progress"></span>
-  <span class="meta">Jyothi Prajith</span>
 </div>
 
 <style>
@@ -20,13 +22,33 @@ import Monogram from './Monogram.astro';
     z-index: 50;
     place-content: center;
     justify-items: center;
-    gap: var(--s5);
+    gap: var(--s4);
     background: var(--bg);
     pointer-events: none;
   }
   :global(html.boot) .boot-screen {
     display: grid;
     animation: boot-out var(--t-fast) var(--ease-in) var(--hold) forwards;
+  }
+  .boot-mark {
+    display: grid;
+    place-items: center;
+    padding: var(--s5);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: var(--surface);
+    animation: mark-in var(--t-reveal) var(--ease-out) both;
+  }
+  .boot-title {
+    font-size: clamp(2rem, 8vw, 4rem);
+    line-height: 1;
+    color: var(--accent);
+  }
+  @keyframes mark-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
   }
   .boot-screen :global(circle) {
     animation: dot-on var(--t-fast) var(--ease-out) both;
@@ -35,7 +57,8 @@ import Monogram from './Monogram.astro';
   /* Indeterminate: nothing here claims to measure loading. */
   .progress {
     width: 160px;
-    height: 2px;
+    height: 3px;
+    border-radius: 3px;
     overflow: hidden;
     background: var(--border);
   }
