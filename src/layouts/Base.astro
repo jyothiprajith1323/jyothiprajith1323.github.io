@@ -99,6 +99,7 @@ const jsonLd = {
       <div class="wrap bar">
         <a class="brand" href="/" aria-label={`${site.name}, home`}>
           <Monogram size={40} />
+          <span class="brand-name" aria-hidden="true">PRAJITH.</span>
         </a>
         <button id="menu" type="button" aria-expanded="false" aria-controls="nav">
           <Menu class="open-icon" size={20} aria-hidden="true" />
@@ -249,6 +250,7 @@ const jsonLd = {
     top: var(--s3);
   }
   header {
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
     view-transition-name: site-header;
   }
@@ -264,6 +266,17 @@ const jsonLd = {
     align-items: center;
     min-height: 44px;
     margin-right: auto;
+    gap: var(--s3);
+    text-decoration: none;
+  }
+  .brand-name {
+    font: 800 1.1rem var(--display);
+    display: none;
+  }
+  @media (min-width: 1000px) {
+    .brand-name {
+      display: inline;
+    }
   }
   #nav ul,
   .foot ul {
@@ -292,7 +305,8 @@ const jsonLd = {
     transform-origin: left;
     transition: transform var(--t-std) var(--ease-out);
   }
-  #nav a:hover::after {
+  #nav a:hover::after,
+  #nav a:focus-visible::after {
     transform: scaleX(1);
   }
   /* Named, so the marker travels to the new page's link. */
