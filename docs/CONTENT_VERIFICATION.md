@@ -33,6 +33,13 @@ Checked 13 December 2026.
 Claims come from its README, `docs/`, `skills/advisor/scripts/policy.py` and `main.py` at commit
 `73ba215`. The 21 unit tests were run for this site on 13 December 2026.
 
+## Project refresh — 21 December 2026
+
+- Leafbaton: public README, v0.1.0a2 release, PyPI and official MCP Registry. Early alpha; real-client plumbing was exercised with scripted models, not unrestricted real-model verification.
+- Ridge Browser: public README, security and architecture documentation; PR #9 remains a native Windows prototype with live verification incomplete. No production security claim.
+- SYSTEMS.LAB: generated public README and v1.0.0 curriculum release. 77 competencies are curriculum objectives, not personal completion.
+- Zolqari: v0.2.0 tagged README, changelog and release notes. The v0.1.0 screenshot remains labelled as historical. No new performance results are claimed.
+
 ## Left out
 
 - Claims in READMEs that the code does not support (for example Rustbound's 16 MiB guest memory).

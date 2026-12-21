@@ -6,7 +6,7 @@ problem: A variable rename and a deadlock need very different amounts of investi
 category: AI developer tooling / workflow automation
 language: Bash, Python
 maturity: Released
-version: v0.1.0
+version: v0.2.0
 stack: [Python 3.11 standard library, Bash, TOML, Codex CLI]
 features:
   - Offline task classification with risk signals
@@ -15,7 +15,7 @@ features:
   - Bounded escalation after a repeated failure
 repo: https://github.com/jyothiprajith1323/zolqari
 docs: https://zolqari.pages.dev/
-release: https://github.com/jyothiprajith1323/zolqari/releases/tag/v0.1.0
+release: https://github.com/jyothiprajith1323/zolqari/releases/tag/v0.2.0
 shots:
   - src: ../../assets/projects/codex-advisor-plan.png
     alt: Terminal output of codex-advisor plan for a repeated test failure, showing a debugging classification, high risk, high recommended effort, an escalate action, a verification step and execution none.
@@ -43,7 +43,7 @@ Using the strongest model and highest effort for everything wastes budget. Using
 
 ## Current status
 
-Released. Version 0.1.0 was published under the Codex Advisor name and is available under the MIT licence. The current project is Zolqari. It is an independent community project and is not affiliated with OpenAI.
+Released. Version 0.2.0 adds the Zolqari launcher, configurable Economy, Quality and Conservation policies, distribution archives, an experimental native plugin and a browser routing simulation. Version 0.1.0 was published under the Codex Advisor name; the screenshot above is a historical capture of that release. Zolqari is independent and not affiliated with OpenAI. See the [v0.2.0 release notes](https://github.com/jyothiprajith1323/zolqari/blob/v0.2.0/docs/release-v0.2.0.md) and the [interactive playground](https://zolqari.pages.dev/playground/).
 
 ## Technical objectives
 
@@ -79,13 +79,14 @@ Codex Advisor does not change the active model, start a model turn, read subscri
 ## Installation
 
 ```sh
-git clone --branch v0.1.0 https://github.com/jyothiprajith1323/zolqari.git
+git clone --branch v0.2.0 https://github.com/jyothiprajith1323/zolqari.git
 cd zolqari
-bash scripts/install.sh --dry-run
-bash scripts/install.sh
+./bin/zolqari plan 'Rename a variable'
+bash scripts/install.sh --global --skill-only --dry-run
+bash scripts/install.sh --global --skill-only
 ```
 
-This installs the skill in `~/.agents/skills/advisor`. Persistent guidance in instruction files is opt-in, and `scripts/uninstall.sh` removes what was installed.
+This installs the skill in `~/.agents/skills/advisor`. Persistent guidance in instruction files is opt-in, and `scripts/uninstall.sh --global` removes what was installed. The checkout launcher is `bin/zolqari`; the installed companion remains `codex-advisor` for compatibility.
 
 ## Supported commands
 
@@ -99,7 +100,7 @@ In the Codex composer use `$advisor` followed by an operation; in a terminal use
 
 ## Compatibility
 
-Requires Bash, Python 3.11 or newer and Codex CLI 0.177.4 or newer. The project records discovery, prompt activation and removal tests with Codex CLI 0.177.4 on WSL. Linux and macOS run the offline suite in CI. Native Windows is not supported.
+Requires Bash, Python 3.11 or newer and Codex CLI 0.177.4 or newer. The project records discovery, prompt activation and removal tests with Codex CLI 0.177.4 on WSL. Linux and macOS run the offline suite in CI. The native plugin remains experimental. WSL2 provides the local Codex integration evidence; offline CI covers Linux and macOS.
 
 ## Implementation challenges
 
@@ -107,14 +108,14 @@ Installing into instruction files that the user also edits needs ownership check
 
 ## Testing and validation
 
-The 21 unit tests for the policy and installer lifecycle passed when run for this page on 13 December 2026, using synthetic Codex and model fixtures. CI also validates the skill, checks ten simulated routing scenarios, lints the shell scripts and scans history for secrets.
+For the historical v0.1.0 release, 21 unit tests for the policy and installer lifecycle passed when run for this page on 13 December 2026, using synthetic Codex and model fixtures. The v0.2.0 release notes document the updated distribution; this portfolio has not independently rerun the new release's tests. CI also validates the skill, checks ten simulated routing scenarios, lints the shell scripts and scans history for secrets.
 
 ## Known limitations
 
 - Classification uses English keyword matching; `--category` overrides it.
 - Model availability is declared by the user and not verified.
 - The companion cannot inspect account access or remaining limits.
-- No measurement of token, cost or quality effects exists.
+- No generalizable token, cost or quality savings are claimed here.
 
 ## Future direction
 

@@ -1,6 +1,6 @@
 ---
 title: ReconAI
-order: 4
+order: 7
 onResume: false
 summary: A Python prototype for public-source intelligence in authorized security research, with a CLI and a Streamlit front end, NLP analysis and report export.
 problem: Collecting public information about a domain means running several tools and combining their output by hand.
