@@ -1,6 +1,6 @@
 ---
 title: Terminus-OS
-order: 2
+order: 6
 onResume: false
 summary: A hobby operating system project in Rust for studying computer systems from first principles. The public repository holds scaffolding only so far.
 problem: Using an operating system hides how memory, interrupts, storage and scheduling actually work.
