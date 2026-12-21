@@ -9,6 +9,9 @@ const routes = [
   '/projects/rustbound/',
   '/projects/reconai/',
   '/projects/codex-advisor/',
+  '/projects/leafbaton/',
+  '/projects/ridge-browser/',
+  '/projects/systems-lab/',
   '/about/',
   '/experience/',
   '/resume/',
@@ -188,6 +191,9 @@ test('lists every project and serves the resume PDF', async ({ page, request }) 
     'Rustbound',
     'ReconAI',
     'Zolqari (formerly Codex Advisor)',
+    'Leafbaton',
+    'Ridge Browser',
+    'SYSTEMS.LAB',
   ])
     await expect(page.getByRole('heading', { level: 3, name })).toBeVisible();
   const pdf = await request.get('/resume.pdf');
